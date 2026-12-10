@@ -4,6 +4,7 @@ import { useStandings } from '../lib/api';
 import { formatLongDay } from '../lib/format';
 import { usePrefs } from '../lib/prefs';
 import { team } from '@ygg-nba/shared';
+import { Logo } from '../components/Logo';
 
 const pct = (s: Standing) => (s.wins + s.losses === 0 ? '.000' : (s.wins / (s.wins + s.losses)).toFixed(3).replace(/^0/, ''));
 
@@ -33,7 +34,10 @@ function ConfTable({ name, rows, mine }: { name: string; rows: Standing[]; mine:
               <tr key={s.team} className={cls}>
                 <td className="seed">{s.seed}</td>
                 <td className="team">
-                  <Link to={`/teams/${s.team}`}>{t ? t.city : s.team}</Link>
+                  <Link to={`/teams/${s.team}`}>
+                    <Logo abbr={s.team} size={28} />
+                    {t ? t.city : s.team}
+                  </Link>
                   {mine.includes(s.team) && <span className="accent"> ●</span>}
                 </td>
                 <td>{s.wins}</td>
@@ -59,7 +63,7 @@ export function Standings() {
   const rows = data?.rows ?? [];
   return (
     <>
-      <h1 className="disp h1" style={{ marginBottom: 24 }}>The Standings</h1>
+      <h1 className="disp h1" style={{ marginBottom: 56 }}>The Standings</h1>
       {isPending && <p className="empty">Loading…</p>}
       {error && <p className="empty">Couldn’t load standings.</p>}
       {data && rows.length === 0 && <p className="empty">No standings yet. The server saves them after its first sync.</p>}

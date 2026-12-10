@@ -27,7 +27,7 @@ export function WatchBlock({ game }: { game: Game }) {
 /** One-line version for list rows. */
 export function WatchInline({ game }: { game: Game }) {
   const w = useWatch(game);
-  if (game.state === 'post') return <span className="muted">Final</span>;
+  if (game.state === 'post') return null;
   if (w.options.length > 0) return <span className={w.status === 'maybe' ? 'muted' : 'accent'}>{w.options.map((o) => o.label).join(' · ')}{w.status === 'maybe' && '?'}</span>;
   return <span className="muted">{w.elsewhere.length ? w.elsewhere.join(', ') : 'Not listed yet'}</span>;
 }

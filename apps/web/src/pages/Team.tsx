@@ -4,6 +4,7 @@ import { GameFeature } from '../components/Games';
 import { useStandings, useTeamGames } from '../lib/api';
 import { formatShortDay, teamName, tipTime } from '../lib/format';
 import { usePrefs } from '../lib/prefs';
+import { Logo } from '../components/Logo';
 import { FollowButton } from './Teams';
 
 export function Team() {
@@ -23,20 +24,21 @@ export function Team() {
 
   return (
     <>
-      <div className="daybar">
+      <div className="team-head">
+        <Logo abbr={t.abbr} size={112} />
         <h1 className="disp h1">{t.city} {t.name}</h1>
         <FollowButton abbr={t.abbr} name={t.name} />
       </div>
-      <p className="mono muted" style={{ margin: '0 0 24px', fontSize: 13 }}>
+      <p className="mono muted lede" style={{ marginTop: 24 }}>
         {s ? `${s.wins}–${s.losses} · ${s.seed}${['th', 'st', 'nd', 'rd'][s.seed] ?? 'th'} in the ${t.conf} · ${s.streak}` : t.conf}
         {data && ` · ${seasonLabel(data.season)}`}
       </p>
 
       {next && (
-        <section style={{ marginTop: 24 }}>
+        <section>
           <h2 className="disp h2">{live ? 'Live now' : 'Next up'}</h2>
           <div className="features">
-            <GameFeature game={next} mine={[...new Set([...teams, abbr])]} />
+            <GameFeature game={next} mine={teams} />
           </div>
         </section>
       )}
@@ -68,8 +70,11 @@ export function Team() {
                     <tr key={g.id}>
                       <td className="muted">{formatShortDay(g.day)}</td>
                       <td className="team">
-                        <span className="muted">{home ? 'vs ' : 'at '}</span>
-                        <Link to={`/teams/${home ? g.away : g.home}`}>{teamName(home ? g.away : g.home)}</Link>
+                        <span className="muted" style={{ display: 'inline-block', width: 28 }}>{home ? 'vs' : 'at'}</span>
+                        <Link to={`/teams/${home ? g.away : g.home}`}>
+                          <Logo abbr={home ? g.away : g.home} size={28} />
+                          {teamName(home ? g.away : g.home)}
+                        </Link>
                       </td>
                       <td className={won ? '' : 'accent'} style={{ fontWeight: 600 }}>{won ? 'W' : 'L'}</td>
                       <td>{us}–{them}</td>
@@ -91,7 +96,12 @@ export function Team() {
             {upcoming.slice(next === upcoming[0] ? 1 : 0, 11).map((g) => (
               <Link key={g.id} to={`/games/${g.id}`} className="row">
                 <span className="mono muted">{formatShortDay(g.day)}</span>
-                <span className="row-match">{g.home === abbr ? `vs ${teamName(g.away)}` : `at ${teamName(g.home)}`}</span>
+                <span className="row-match">
+                  <span className="row-team">
+                    <Logo abbr={g.home === abbr ? g.away : g.home} size={32} />
+                    {g.home === abbr ? `vs ${teamName(g.away)}` : `at ${teamName(g.home)}`}
+                  </span>
+                </span>
                 <span className="row-watch mono muted">{tipTime(g.start)}</span>
                 <span className="row-end" />
               </Link>

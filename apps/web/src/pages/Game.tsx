@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router';
 import { BOX_STATS, classify, serviceLabel, type Broadcast } from '@ygg-nba/shared';
+import { Logo } from '../components/Logo';
 import { WatchBlock } from '../components/Watch';
 import { useGame } from '../lib/api';
 import { formatLongDay, statusText, teamName, tipTime, winner } from '../lib/format';
@@ -33,6 +34,7 @@ export function Game() {
 
   const side = (abbr: string, score: number | null, rec: string | null, cls: string) => (
     <div className={`side ${cls}`}>
+      <Logo abbr={abbr} size={96} />
       <Link to={`/teams/${abbr}`} className="kicker" style={{ textDecoration: 'none' }}>{teamName(abbr)}</Link>
       <span className={`disp big ${win && win !== abbr ? 'loser' : ''}`}>{score ?? abbr}</span>
       <span className="mono muted" style={{ fontSize: 13 }}>{rec ?? ''}</span>
@@ -41,15 +43,15 @@ export function Game() {
 
   return (
     <>
-      <p className="mono muted" style={{ marginTop: 32, fontSize: 13 }}>
+      <p className="mono muted meta">
         {formatLongDay(g.day)} · {tipTime(g.start)}
         {g.venue && ` · ${g.venue}`}
       </p>
-      <div className="score-head" style={{ marginTop: 8 }}>
+      <div className="score-head">
         {side(g.away, g.awayScore, g.awayRecord, 'away')}
         <div className="mid">
           <div className={`disp ${g.state === 'in' ? 'accent' : ''}`} style={{ fontSize: 28 }}>{statusText(g)}</div>
-          <div className="mono muted" style={{ fontSize: 13, marginTop: 6 }}>{g.away} at {g.home}</div>
+          <div className="mono muted" style={{ fontSize: 13, marginTop: 14 }}>{g.away} at {g.home}</div>
         </div>
         {side(g.home, g.homeScore, g.homeRecord, 'home')}
       </div>

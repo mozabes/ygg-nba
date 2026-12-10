@@ -48,3 +48,8 @@
   --ygg-color-primary-600: var(--nba-accent);
   --ygg-font-family: var(--nba-font-body);
 }
+
+/* team logos: show the version made for this background */
+.logo-dark { display: none; }
+:root.ygg-theme-dark .logo-light { display: none; }
+:root.ygg-theme-dark .logo-dark { display: block; }

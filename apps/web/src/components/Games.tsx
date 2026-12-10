@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import type { Game } from '@ygg-nba/shared';
 import { shortName, statusText, winner } from '../lib/format';
+import { Logo } from './Logo';
 import { WatchBlock, WatchInline } from './Watch';
 
 const scoreOf = (g: Game, side: 'home' | 'away') => (side === 'home' ? g.homeScore : g.awayScore);
@@ -14,6 +15,7 @@ export function GameFeature({ game: g, mine }: { game: Game; mine: string[] }) {
     const dim = win !== null && win !== abbr;
     return (
       <>
+        <Logo abbr={abbr} size={56} />
         <span className={`disp ${dim ? 'loser' : ''}`}>
           {side === 'home' && <span className="loser">@ </span>}
           {abbr}
@@ -41,7 +43,8 @@ export function GameFeature({ game: g, mine }: { game: Game; mine: string[] }) {
 export function GameRow({ game: g, label }: { game: Game; label?: string }) {
   const win = winner(g);
   const team = (abbr: string, score: number | null) => (
-    <span className={win && win !== abbr ? 'loser' : ''}>
+    <span className={`row-team ${win && win !== abbr ? 'loser' : ''}`}>
+      <Logo abbr={abbr} size={40} />
       {abbr}
       {score !== null && <span className="mono"> {score}</span>}
     </span>

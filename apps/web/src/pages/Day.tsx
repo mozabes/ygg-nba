@@ -26,20 +26,20 @@ export function Day() {
     <>
       <div className="daybar">
         <h1 className="disp h1">{dayTitle(day)}</h1>
-        <nav className="daynav" aria-label="Days">
+        <nav className="btn-row" aria-label="Days">
           {strip.map((d) => (
-            <Link key={d} to={href(d)} className={d === day ? 'current' : ''} aria-current={d === day ? 'page' : undefined}>
+            <Link key={d} to={href(d)} className="btn mono" aria-current={d === shown ? 'page' : undefined}>
               {formatWeekday(d)} {formatShortDay(d)}
             </Link>
           ))}
         </nav>
       </div>
       {jumpTo && (
-        <p className="disp accent" style={{ margin: '0 0 8px', fontSize: 26 }}>
+        <p className="disp accent jump">
           No games {day === today ? 'tonight' : 'this day'}. Next up: {dayTitle(jumpTo) === 'Tomorrow' ? 'tomorrow' : formatLongDay(jumpTo)}
         </p>
       )}
-      <p className="mono muted" style={{ margin: '0 0 24px', fontSize: 13 }}>
+      <p className="mono muted lede" style={{ marginTop: jumpTo ? 12 : 24 }}>
         {isPending ? 'Loading…' : `${games.length} game${games.length === 1 ? '' : 's'}`}
         {jumpTo && ` on ${formatLongDay(shown)}`}
         {mine.length > 0 && ` · ${mine.length} with your teams`} · times in {zoneName()}
@@ -47,7 +47,7 @@ export function Day() {
       {error && <p className="empty">Couldn’t load games: {String(error.message)}</p>}
 
       {mine.length > 0 && (
-        <section style={{ marginTop: 24 }}>
+        <section>
           <h2 className="disp h2">Your teams</h2>
           <div className="features">
             {mine.map((g) => (
@@ -58,7 +58,7 @@ export function Day() {
       )}
 
       {rest.length > 0 && (
-        <section className={mine.length > 0 ? 'section' : ''} style={mine.length > 0 ? undefined : { marginTop: 24 }}>
+        <section className={mine.length > 0 ? 'section' : ''}>
           <h2 className="disp h2">{mine.length > 0 ? 'Around the league' : 'All games'}</h2>
           <div className="rows">
             {rest.map((g) => (
@@ -71,7 +71,7 @@ export function Day() {
       {!isPending && !error && games.length === 0 && <p className="empty">No games scheduled.</p>}
 
       {games.length > 0 && prefs.teams.length === 0 && (
-        <p className="foot" style={{ marginTop: 24 }}>
+        <p className="foot" style={{ marginTop: 56 }}>
           Want your teams on top? Follow them in <Link to="/settings">Settings</Link>.
         </p>
       )}

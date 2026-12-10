@@ -53,3 +53,9 @@ apps/web          React 19 + Vite + react-router 7 + TanStack Query + ygg-ui. Th
   backfill). A finished game with its box is never rewritten. Standings are snapshotted per day
   (history for free). Finished seasons could later be committed as frozen JSON.
 - Prefs (followed teams, market, services, theme) are per browser. No auth, no accounts.
+- **Design rules:** spacing is generous everywhere (sections ~112px apart, rows ~20px padding,
+  table cells ~14px; see the header of `styles/app.css`). If it feels roomy enough, it's still
+  probably cramped. Buttons in a row are separate with a 14px gap (`.btn-row` + `.btn`), never
+  joined or segmented. A first visit with no settings shows every game; settings only personalize.
+- **Logos:** `apps/web/public/logos/<ABBR>.webp` and `<ABBR>-dark.webp` (192px, from ESPN's logo
+  CDN, team trademarks). Use `<Logo abbr size>`; theme.css shows the right version per theme.
