@@ -1,0 +1,149 @@
+import { Link, useParams } from 'react-router';
+import { BOX_STATS, classify, serviceLabel, type Broadcast } from '@ygg-nba/shared';
+import { WatchBlock } from '../components/Watch';
+import { useGame } from '../lib/api';
+import { formatLongDay, statusText, teamName, tipTime, winner } from '../lib/format';
+
+const SCOPES: { scope: Broadcast['scope']; label: string }[] = [
+  { scope: 'national', label: 'National' },
+  { scope: 'away', label: 'Away market' },
+  { scope: 'home', label: 'Home market' },
+];
+
+/** Higher wins, except turnovers. Compares the leading number of "39-89" style values. */
+function leader(key: string, a?: string, b?: string): 'a' | 'b' | null {
+  const x = parseFloat(a ?? '');
+  const y = parseFloat(b ?? '');
+  if (Number.isNaN(x) || Number.isNaN(y) || x === y) return null;
+  const lowerIsBetter = key === 'totalTurnovers';
+  return (x > y) !== lowerIsBetter ? 'a' : 'b';
+}
+
+export function Game() {
+  const id = useParams().id ?? '';
+  const { data: g, isPending, error } = useGame(id);
+  if (isPending) return <p className="empty">Loading…</p>;
+  if (error || !g) return <p className="empty">Game not found.</p>;
+
+  const win = winner(g);
+  const periods = Math.max(4, g.homeLines.length, g.awayLines.length);
+  const periodName = (i: number) => (i < 4 ? `Q${i + 1}` : i === 4 ? 'OT' : `${i - 3}OT`);
+  const away = g.box.find((b) => b.team === g.away);
+  const home = g.box.find((b) => b.team === g.home);
+
+  const side = (abbr: string, score: number | null, rec: string | null, cls: string) => (
+    <div className={`side ${cls}`}>
+      <Link to={`/teams/${abbr}`} className="kicker" style={{ textDecoration: 'none' }}>{teamName(abbr)}</Link>
+      <span className={`disp big ${win && win !== abbr ? 'loser' : ''}`}>{score ?? abbr}</span>
+      <span className="mono muted" style={{ fontSize: 13 }}>{rec ?? ''}</span>
+    </div>
+  );
+
+  return (
+    <>
+      <p className="mono muted" style={{ marginTop: 32, fontSize: 13 }}>
+        {formatLongDay(g.day)} · {tipTime(g.start)}
+        {g.venue && ` · ${g.venue}`}
+      </p>
+      <div className="score-head" style={{ marginTop: 8 }}>
+        {side(g.away, g.awayScore, g.awayRecord, 'away')}
+        <div className="mid">
+          <div className={`disp ${g.state === 'in' ? 'accent' : ''}`} style={{ fontSize: 28 }}>{statusText(g)}</div>
+          <div className="mono muted" style={{ fontSize: 13, marginTop: 6 }}>{g.away} at {g.home}</div>
+        </div>
+        {side(g.home, g.homeScore, g.homeRecord, 'home')}
+      </div>
+
+      {g.state !== 'post' && (
+        <section className="section">
+          <WatchBlock game={g} />
+        </section>
+      )}
+
+      {g.state !== 'pre' && (
+        <section className="section">
+          <h2 className="disp h2">Line score</h2>
+          <div className="scroll">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th className="team">Team</th>
+                  {Array.from({ length: periods }, (_, i) => <th key={i}>{periodName(i)}</th>)}
+                  <th>T</th>
+                </tr>
+              </thead>
+              <tbody>
+                {([['away', g.away, g.awayLines, g.awayScore], ['home', g.home, g.homeLines, g.homeScore]] as const).map(([k, abbr, lines, total]) => (
+                  <tr key={k}>
+                    <td className="team">{abbr}</td>
+                    {Array.from({ length: periods }, (_, i) => <td key={i}>{lines[i] ?? '–'}</td>)}
+                    <td style={{ fontWeight: 600 }}>{total ?? ''}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      {away && home && (
+        <section className="section">
+          <h2 className="disp h2">Team stats</h2>
+          <div className="scroll">
+            <table className="table compare">
+              <thead>
+                <tr>
+                  <th className="team">{g.away}</th>
+                  <th style={{ textAlign: 'center' }} />
+                  <th>{g.home}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {BOX_STATS.filter((s) => away.stats[s.key] !== undefined).map((s) => {
+                  const lead = leader(s.key, away.stats[s.key], home.stats[s.key]);
+                  return (
+                    <tr key={s.key}>
+                      <td className={lead === 'a' ? 'lead' : ''}>{away.stats[s.key]}</td>
+                      <td>{s.label}</td>
+                      <td className={lead === 'b' ? 'lead' : ''}>{home.stats[s.key]}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      <section className="section thin">
+        <h2 className="disp h2">Broadcasts</h2>
+        {g.broadcasts.length === 0 ? (
+          <p className="empty">None listed{g.state === 'pre' ? ' yet' : ''}.</p>
+        ) : (
+          <div className="casts">
+            {SCOPES.map(({ scope, label }) => {
+              const list = g.broadcasts.filter((b) => b.scope === scope);
+              if (list.length === 0) return null;
+              return (
+                <div key={scope}>
+                  <div className="kicker muted">{label}</div>
+                  <ul>
+                    {list.map((b) => {
+                      const c = classify(b.name);
+                      return (
+                        <li key={b.name}>
+                          <span>{b.name}</span>
+                          <span className="muted mono" style={{ fontSize: 12 }}>{c.known ? serviceLabel(c.services[0]!) : 'unknown'}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </>
+  );
+}

@@ -1,0 +1,55 @@
+# ygg-nba — Claude Code context
+
+Browse NBA games and answer **"where do I watch ___ tonight?"** Follow teams and they come first;
+set your TV market and services and every game says how you can watch it. Standings, game-by-game
+scores, line scores and team box stats. **Player stats are out of scope.** Public, no accounts:
+preferences live in `localStorage`. Will live at `nba.mikeobrien.io` (port 4001, see
+`ygg-platform/ports.md`); not deployed.
+
+## Commands
+
+npm workspaces, run from the repo root.
+
+```bash
+npm run dev            # server (:4001, syncs from ESPN) + web (:5194, LAN-reachable)
+npm run sync           # one-off: yesterday through a week out, team boxes, standings
+npm run backfill -- 2026-10-15 [2026-12-08]   # every day in a range, then boxes (slow, polite)
+npm run typecheck
+npm test               # vitest: watch resolver, broadcaster rules, day math (packages/shared)
+npm run build && WEB_DIST=apps/web/dist npm start   # production: one process serves API + SPA
+```
+
+First run: `cp .env.example .env`, `npm install`, `npm run backfill -- <season start>`.
+`SYNC=0` serves the database without polling.
+
+## Layout
+
+```
+packages/shared   TS source, no build. teams.ts (30 teams, ESPN ids, TV markets),
+                  broadcasters.ts (HAND-MAINTAINED broadcaster → service rules), watch.ts
+                  (the resolver), days.ts (NBA day = Eastern date), types.ts (API shapes).
+apps/server       Hono on Node 22, node:sqlite (no native deps). espn.ts is the only file that
+                  knows the data source. scheduler.ts runs in-process: full sync every 3 h,
+                  live scores every 30 s only while a game is on, box + standings on each final.
+apps/web          React 19 + Vite + react-router 7 + TanStack Query + ygg-ui. The look is
+                  "sports section": Anton / IBM Plex, heavy rules, one red. Dark is the default.
+                  styles/theme.css holds every colour; styles/app.css lays out.
+```
+
+## Rules
+
+- **Data source:** ESPN's public site JSON (`site.api.espn.com`): unofficial, no SLA. Keep all
+  parsing in `apps/server/src/espn.ts`. NBA.com's CDN refuses scripted requests: don't try to get
+  around that. Be polite: one request per day of schedule, ~250 ms apart; poll only while live.
+- **Our team abbreviations** (NYK, GSW, SAS, UTA, WAS, NOP) are used everywhere; ESPN's ids map
+  onto them in `teams.ts`.
+- **The NBA day is the Eastern date** (`easternDay`). Times are shown in the viewer's own zone.
+- **Where to watch** (`resolveWatch`): national broadcasts apply everywhere and ESPN/ABC/NBC/
+  Peacock/Prime ones black out League Pass; home/away broadcasts apply only in that team's
+  market; League Pass covers the rest. Team streams (DAZN team passes, team apps) are in-market
+  only. Markets are simplified to one per team (NY and LA have two). When a game page shows a
+  broadcaster as "unknown", add a rule to `broadcasters.ts`, with a test.
+- **What is stored:** the current season in `data/ygg-nba.sqlite` (gitignored, rebuildable with
+  backfill). A finished game with its box is never rewritten. Standings are snapshotted per day
+  (history for free). Finished seasons could later be committed as frozen JSON.
+- Prefs (followed teams, market, services, theme) are per browser. No auth, no accounts.

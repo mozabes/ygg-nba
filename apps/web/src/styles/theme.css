@@ -1,0 +1,50 @@
+/* ygg-nba's look: a newspaper sports section. Anton headlines, IBM Plex for body and tabular
+   numbers, heavy rules, one red. Dark ("night edition") is the default; light is newsprint.
+   Every colour is chosen here; app.css only lays things out. Loaded after @mozabes/ygg-ui/styles. */
+
+:root.ygg-theme-dark {
+  color-scheme: dark;
+  --nba-bg: #0f0f0e;
+  --nba-ink: #edebe6;
+  --nba-muted: #a3a19c;
+  --nba-faint: #8c8a86;
+  --nba-rule: #262624;
+  --nba-rule-strong: #3a3a37;
+  --nba-tint: #1a1a19;
+  --nba-accent: #ff5a4a;
+  --nba-accent-ink: #0f0f0e;
+}
+
+:root.ygg-theme-light {
+  color-scheme: light;
+  --nba-bg: #ffffff;
+  --nba-ink: #111111;
+  --nba-muted: #555555;
+  --nba-faint: #6a6a6a;
+  --nba-rule: #e2e2e2;
+  --nba-rule-strong: #c9c9c9;
+  --nba-tint: #f6f6f6;
+  --nba-accent: #c41e16;
+  --nba-accent-ink: #ffffff;
+}
+
+:root {
+  --nba-font-display: 'Anton', 'Impact', sans-serif;
+  --nba-font-body: 'IBM Plex Sans', system-ui, sans-serif;
+  --nba-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* ygg-ui roles, so its controls sit in the page */
+  --ygg-body-background-color: var(--nba-bg);
+  --ygg-body-color: var(--nba-ink);
+  --ygg-text-strong: var(--nba-ink);
+  --ygg-text-muted: var(--nba-muted);
+  --ygg-text-faint: var(--nba-faint);
+  --ygg-text-accent: var(--nba-accent);
+  --ygg-surface-base-color: var(--nba-bg);
+  --ygg-surface-raised-color: var(--nba-tint);
+  --ygg-surface-border-soft-color: var(--nba-rule);
+  --ygg-panel-background-color: var(--nba-bg);
+  --ygg-color-primary-500: var(--nba-accent);
+  --ygg-color-primary-600: var(--nba-accent);
+  --ygg-font-family: var(--nba-font-body);
+}

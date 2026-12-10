@@ -1,0 +1,61 @@
+import { Link } from 'react-router';
+import type { Game } from '@ygg-nba/shared';
+import { shortName, statusText, winner } from '../lib/format';
+import { WatchBlock, WatchInline } from './Watch';
+
+const scoreOf = (g: Game, side: 'home' | 'away') => (side === 'home' ? g.homeScore : g.awayScore);
+
+export function GameFeature({ game: g, mine }: { game: Game; mine: string[] }) {
+  const win = winner(g);
+  const line = (side: 'home' | 'away') => {
+    const abbr = side === 'home' ? g.home : g.away;
+    const rec = side === 'home' ? g.homeRecord : g.awayRecord;
+    const score = scoreOf(g, side);
+    const dim = win !== null && win !== abbr;
+    return (
+      <>
+        <span className={`disp ${dim ? 'loser' : ''}`}>
+          {side === 'home' && <span className="loser">@ </span>}
+          {abbr}
+          {mine.includes(abbr) && <span className="accent"> ●</span>}
+        </span>
+        <span className={`mono ${score === null ? 'muted' : `disp score ${dim ? 'loser' : ''}`}`}>{score ?? rec ?? ''}</span>
+      </>
+    );
+  };
+  return (
+    <Link to={`/games/${g.id}`} className="feature">
+      <div className="feature-status mono">
+        <span className={g.state === 'in' ? 'accent' : ''}>{statusText(g)}</span>
+        <span className="muted">{shortName(mine.includes(g.away) ? g.away : g.home)}</span>
+      </div>
+      <div className="feature-teams">
+        {line('away')}
+        {line('home')}
+      </div>
+      <WatchBlock game={g} />
+    </Link>
+  );
+}
+
+export function GameRow({ game: g, label }: { game: Game; label?: string }) {
+  const win = winner(g);
+  const team = (abbr: string, score: number | null) => (
+    <span className={win && win !== abbr ? 'loser' : ''}>
+      {abbr}
+      {score !== null && <span className="mono"> {score}</span>}
+    </span>
+  );
+  return (
+    <Link to={`/games/${g.id}`} className="row">
+      <span className={`mono ${g.state === 'in' ? 'accent' : 'muted'}`}>{label ?? statusText(g)}</span>
+      <span className="row-match">
+        {team(g.away, g.awayScore)} <span className="muted">at</span> {team(g.home, g.homeScore)}
+      </span>
+      <span className="row-watch">
+        <WatchInline game={g} />
+      </span>
+      <span className="row-end muted">{g.state === 'post' ? 'Box' : ''}</span>
+    </Link>
+  );
+}
