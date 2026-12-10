@@ -180,3 +180,8 @@ a:hover { color: var(--ygg-text-accent); }
 :root.ygg-theme-dark .logo-dark { display: block; }
 .feature-body { display: flex; flex-direction: column; gap: 20px; }
 .conf-head { font-size: clamp(40px, 6vw, 56px); }
+
+/* "Following" dot: a real circle, centred on its line (a ● glyph sits low in Anton and Plex). */
+.with-dot { display: inline-flex; align-items: center; gap: 0.35em; }
+.mine-dot { display: inline-block; flex: none; width: 0.4em; height: 0.4em; min-width: 8px; min-height: 8px; border-radius: 50%; background: var(--ygg-text-accent); }
+.disp.with-dot .mine-dot { transform: translateY(-0.06em); } /* centre on the capitals, not the line box */

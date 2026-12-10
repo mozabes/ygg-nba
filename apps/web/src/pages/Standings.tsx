@@ -35,11 +35,13 @@ function ConfTable({ name, rows, mine }: { name: string; rows: Standing[]; mine:
               <tr key={s.team} className={cls}>
                 <td className="seed">{s.seed}</td>
                 <td className="team">
-                  <Link href={`/teams/${s.team}`}>
-                    <Logo abbr={s.team} size={28} />
-                    {t ? t.city : s.team}
-                  </Link>
-                  {mine.includes(s.team) && <span className="accent"> ●</span>}
+                  <span className="with-dot">
+                    <Link href={`/teams/${s.team}`}>
+                      <Logo abbr={s.team} size={28} />
+                      {t ? t.city : s.team}
+                    </Link>
+                    {mine.includes(s.team) && <span className="mine-dot" role="img" aria-label="following" />}
+                  </span>
                 </td>
                 <td>{s.wins}</td>
                 <td>{s.losses}</td>
@@ -75,7 +77,7 @@ export function Standings() {
             <ConfTable name="West" rows={rows.filter((r) => r.conf === 'West')} mine={teams} />
           </div>
           <Text className="foot">
-            Heavy rule: playoff line after 6th. Dashed rule: play-in after 10th. <span className="accent">●</span> teams you follow.
+            Heavy rule: playoff line after 6th. Dashed rule: play-in after 10th. <span className="mine-dot" aria-hidden="true" /> teams you follow.
             {data?.day && ` As of ${formatLongDay(data.day)}.`}
           </Text>
         </>

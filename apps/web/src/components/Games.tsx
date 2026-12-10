@@ -16,10 +16,12 @@ export function GameFeature({ game: g, mine }: { game: Game; mine: string[] }) {
     return (
       <>
         <Logo abbr={abbr} size={56} />
-        <Text as="span" size="inherit" className={`disp ${dim ? 'loser' : ''}`}>
-          {side === 'home' && <span className="loser">@ </span>}
-          {abbr}
-          {mine.includes(abbr) && <span className="accent"> ●</span>}
+        <Text as="span" size="inherit" className={`disp with-dot ${dim ? 'loser' : ''}`}>
+          <span>
+            {side === 'home' && <span className="loser">@ </span>}
+            {abbr}
+          </span>
+          {mine.includes(abbr) && <span className="mine-dot" role="img" aria-label="following" />}
         </Text>
         <Text as="span" size="inherit" className={`mono ${score === null ? 'muted' : `disp score ${dim ? 'loser' : ''}`}`}>{score ?? rec ?? ''}</Text>
       </>
