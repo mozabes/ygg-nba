@@ -76,7 +76,7 @@ export function Cup() {
     <Stack gap="4xLarge">
       <PageHeader
         title="NBA Cup"
-        size="6xLarge"
+        size="5xLarge"
         subtitle={<Text as="span" tone="muted">The in-season tournament: group play in November, then a knockout to the final in December.</Text>}
       />
       {isPending && <Text tone="muted">Loading…</Text>}

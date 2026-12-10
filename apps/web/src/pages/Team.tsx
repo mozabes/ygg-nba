@@ -28,7 +28,7 @@ export function Team() {
       <PageHeader
         eyebrow={<Logo abbr={t.abbr} size={112} />}
         title={`${t.city} ${t.name}`}
-        size="6xLarge"
+        size="5xLarge"
         subtitle={
           <Text as="span" size="small" mono tone="muted">
             {s ? `${s.wins}–${s.losses} · ${s.seed}${['th', 'st', 'nd', 'rd'][s.seed] ?? 'th'} in the ${t.conf} · ${s.streak}` : t.conf}

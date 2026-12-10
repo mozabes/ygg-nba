@@ -58,7 +58,7 @@ export function Standings() {
     <Stack gap="4xLarge">
       <PageHeader
         title="The Standings"
-        size="6xLarge"
+        size="5xLarge"
         subtitle={data?.day ? <Text as="span" size="small" mono tone="muted">As of {formatLongDay(data.day)}</Text> : undefined}
       />
       {isPending && <Text tone="muted">Loading…</Text>}
