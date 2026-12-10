@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { seasonLabel, team as findTeam } from '@ygg-nba/shared';
 import { GameFeature } from '../components/Games';
 import { useStandings, useTeamGames } from '../lib/api';
@@ -9,6 +9,7 @@ import { FollowButton } from '../components/TeamList';
 
 export function Team() {
   const abbr = (useParams().abbr ?? '').toUpperCase();
+  const navigate = useNavigate();
   const t = findTeam(abbr);
   const { data, isPending } = useTeamGames(abbr);
   const standings = useStandings().data;
@@ -67,19 +68,22 @@ export function Team() {
                   const them = (home ? g.awayScore : g.homeScore) ?? 0;
                   const won = us > them;
                   return (
-                    <tr key={g.id}>
-                      <td className="muted">{formatShortDay(g.day)}</td>
+                    // The whole row opens the box score; the date is the real link for keyboard users.
+                    <tr key={g.id} className="clickable" onClick={() => navigate(`/games/${g.id}`)}>
+                      <td>
+                        <Link to={`/games/${g.id}`} className="muted" style={{ textDecoration: 'none' }}>{formatShortDay(g.day)}</Link>
+                      </td>
                       <td className="team">
-                        <span className="muted" style={{ display: 'inline-block', width: 28 }}>{home ? 'vs' : 'at'}</span>
-                        <Link to={`/teams/${home ? g.away : g.home}`}>
+                        <span className="opp">
+                          <span className="muted" style={{ display: 'inline-block', width: 28 }}>{home ? 'vs' : 'at'}</span>
                           <Logo abbr={home ? g.away : g.home} size={28} />
                           {teamName(home ? g.away : g.home)}
-                        </Link>
+                        </span>
                       </td>
                       <td className={won ? '' : 'accent'} style={{ fontWeight: 600 }}>{won ? 'W' : 'L'}</td>
                       <td>{us}–{them}</td>
                       <td className="muted">{(home ? g.homeRecord : g.awayRecord) ?? ''}</td>
-                      <td><Link to={`/games/${g.id}`}>Box</Link></td>
+                      <td className={g.highlight ? 'accent' : 'muted'}>{g.highlight ? '▶ Highlights' : 'Box'}</td>
                     </tr>
                   );
                 })}
