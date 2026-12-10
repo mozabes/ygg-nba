@@ -36,6 +36,10 @@ export const SERVICES: readonly Service[] = [
   { id: 'antenna', label: 'Antenna', help: 'Free over-the-air local stations.' },
 ];
 
+/** The out-of-market package: carries every game that is neither local nor a national exclusive. */
+export const PASS: ServiceId = 'league-pass';
+export const PASS_LABEL = 'League Pass';
+
 export const serviceLabel = (id: ServiceId): string => SERVICES.find((s) => s.id === id)?.label ?? id;
 
 export interface BroadcasterRule {
