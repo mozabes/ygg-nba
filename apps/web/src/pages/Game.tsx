@@ -131,7 +131,7 @@ export function Game() {
               referrerPolicy="strict-origin-when-cross-origin"
             />
           </div>
-          <div className="btn-row" style={{ marginTop: 20 }}>
+          <div className="btn-row video-links">
             {g.highlights.map((h) => (
               <a key={h.videoId} className="btn" href={`https://www.youtube.com/watch?v=${h.videoId}`} target="_blank" rel="noreferrer">
                 {h.kind === 'extended' ? 'Extended highlights' : 'Full game highlights'} on YouTube ↗
