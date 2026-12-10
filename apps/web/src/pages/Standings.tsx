@@ -10,12 +10,13 @@ const pct = (s: Standing) => (s.wins + s.losses === 0 ? '.000' : (s.wins / (s.wi
 
 function ConfTable({ name, rows, mine }: { name: string; rows: Standing[]; mine: string[] }) {
   return (
-    <section>
+    <section aria-label={`${name}ern Conference`}>
+      <Heading level={2} className="disp h2 conf-head">{name}</Heading>
       <SimpleTable bordered={false} className="table">
         <thead>
           <tr>
             <th aria-label="Seed" />
-            <th className="team">{name}</th>
+            <th className="team">Team</th>
             <th>W</th>
             <th>L</th>
             <th>Pct</th>

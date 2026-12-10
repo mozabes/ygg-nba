@@ -179,3 +179,4 @@ a:hover { color: var(--ygg-text-accent); }
 :root.ygg-theme-dark .logo-light { display: none; }
 :root.ygg-theme-dark .logo-dark { display: block; }
 .feature-body { display: flex; flex-direction: column; gap: 20px; }
+.conf-head { font-size: clamp(40px, 6vw, 56px); }
