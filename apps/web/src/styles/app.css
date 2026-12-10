@@ -8,7 +8,8 @@ a { color: inherit; }
 a:hover { color: var(--nba-accent); }
 :focus-visible { outline: 2px solid var(--nba-accent); outline-offset: 3px; }
 
-.page { max-width: 1240px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 48px) 56px; }
+.page { max-width: 1240px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 48px) 56px; min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; }
+.page > main { flex: 1; } /* short pages push the footer to the bottom of the window */
 .disp { font-family: var(--nba-font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.05; }
 .mono { font-family: var(--nba-font-mono); font-variant-numeric: tabular-nums; }
 .muted { color: var(--nba-muted); }
