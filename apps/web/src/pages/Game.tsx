@@ -182,9 +182,19 @@ export function Game() {
             <table className="table compare">
               <thead>
                 <tr>
-                  <th className="team">{g.away}</th>
+                  <th className="team">
+                    <span className="compare-team">
+                      <Logo abbr={g.away} size={28} />
+                      {g.away}
+                    </span>
+                  </th>
                   <th style={{ textAlign: 'center' }} />
-                  <th>{g.home}</th>
+                  <th>
+                    <span className="compare-team end">
+                      {g.home}
+                      <Logo abbr={g.home} size={28} />
+                    </span>
+                  </th>
                 </tr>
               </thead>
               <tbody>

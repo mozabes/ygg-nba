@@ -147,3 +147,4 @@ a:hover { color: var(--nba-accent); }
 .video { position: relative; width: 100%; max-width: 960px; margin: 0 auto; aspect-ratio: 16 / 9; background: var(--nba-tint); }
 .video-links { justify-content: center; margin-top: 20px; }
 .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.compare-team { display: inline-flex; align-items: center; gap: 10px; }
