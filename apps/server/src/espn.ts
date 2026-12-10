@@ -3,7 +3,7 @@
  * no SLA and can change shape, so everything is parsed defensively here and nowhere else. To
  * switch sources, write another file that returns the same shapes.
  */
-import { easternDay, teamByEspnId, type Broadcast, type BroadcastScope, type Game, type GameState, type Standing, type TeamBox } from '@ygg-nba/shared';
+import { easternDay, teamByEspnId, type Broadcast, type BroadcastScope, type Game, type GameState, type PlayerLine, type Standing, type TeamBox } from '@ygg-nba/shared';
 
 const BASE = 'https://site.api.espn.com/apis';
 const HEADERS = { 'User-Agent': 'ygg-nba/0.1 (personal schedule site)', Accept: 'application/json' };
@@ -80,16 +80,36 @@ export async function scoreboard(day: string): Promise<Game[]> {
   return ((data.events ?? []) as Json[]).map(toGame).filter((g): g is Game => g !== null);
 }
 
-/** Team totals for a finished game. */
+function playerLines(group: Json): { labels: string[]; players: PlayerLine[]; totals: string[] } {
+  const g = (group?.statistics ?? [])[0] ?? {};
+  const players = ((g.athletes ?? []) as Json[]).map(
+    (a): PlayerLine => ({
+      id: String(a.athlete?.id ?? ''),
+      name: String(a.athlete?.displayName ?? ''),
+      short: String(a.athlete?.shortName ?? a.athlete?.displayName ?? ''),
+      jersey: String(a.athlete?.jersey ?? ''),
+      pos: String(a.athlete?.position?.abbreviation ?? ''),
+      starter: Boolean(a.starter),
+      dnp: Boolean(a.didNotPlay) || ((a.stats ?? []) as unknown[]).length === 0,
+      reason: a.reason ? String(a.reason) : null,
+      stats: ((a.stats ?? []) as unknown[]).map(String),
+    }),
+  );
+  return { labels: ((g.labels ?? []) as unknown[]).map(String), players, totals: ((g.totals ?? []) as unknown[]).map(String) };
+}
+
+/** Team totals and every player's line for a game (final or in progress). */
 export async function teamBox(gameId: string): Promise<TeamBox[]> {
   const data = await get(`/site/v2/sports/basketball/nba/summary?event=${encodeURIComponent(gameId)}`);
+  const groups = (data.boxscore?.players ?? []) as Json[];
   return ((data.boxscore?.teams ?? []) as Json[])
     .map((t): TeamBox | null => {
       const team = teamByEspnId(String(t.team?.id));
       if (!team) return null;
       const stats: Record<string, string> = {};
       for (const s of (t.statistics ?? []) as Json[]) if (s.name) stats[s.name] = String(s.displayValue ?? '');
-      return { team: team.abbr, stats };
+      const group = groups.find((p) => String(p.team?.id) === team.espnId);
+      return { team: team.abbr, stats, ...playerLines(group) };
     })
     .filter((b): b is TeamBox => b !== null);
 }

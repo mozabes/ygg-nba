@@ -1,50 +1,71 @@
 import { Link, useParams } from 'react-router';
-import { addDays, easternDay, isDay } from '@ygg-nba/shared';
+import { addDays, easternDay, isDay, type Game } from '@ygg-nba/shared';
 import { GameFeature, GameRow } from '../components/Games';
 import { useDay } from '../lib/api';
 import { dayTitle, formatLongDay, formatShortDay, formatWeekday, zoneName } from '../lib/format';
 import { usePrefs } from '../lib/prefs';
 
+/** Yesterday's results or tomorrow's slate, beside the main day. */
+function Neighbor({ day, title, games, pending }: { day: string; title: string; games: Game[]; pending: boolean }) {
+  return (
+    <section className="neighbor">
+      <div className="neighbor-head">
+        <h2 className="disp h2">{title}</h2>
+        <Link to={day === easternDay() ? '/' : `/day/${day}`} className="mono muted" style={{ fontSize: 13 }}>
+          {formatWeekday(day)} {formatShortDay(day)} →
+        </Link>
+      </div>
+      <div className="rows">
+        {games.map((g) => (
+          <GameRow key={g.id} game={g} compact />
+        ))}
+      </div>
+      {!pending && games.length === 0 && <p className="empty">No games.</p>}
+    </section>
+  );
+}
+
 export function Day() {
   const params = useParams();
   const today = easternDay();
   const day = params.day && isDay(params.day) ? params.day : today;
-  const first = useDay(day);
-  // A day with no games (off nights, All-Star break) shows the next slate rather than nothing.
-  const jumpTo = first.data && first.data.games.length === 0 ? first.data.nextDay : null;
-  const next = useDay(jumpTo ?? day);
-  const { data, isPending, error } = jumpTo ? next : first;
-  const shown = jumpTo ?? day;
+  const prev = addDays(day, -1);
+  const next = addDays(day, 1);
+  const main = useDay(day);
+  const before = useDay(prev);
+  const after = useDay(next);
   const prefs = usePrefs();
-  const games = data?.games ?? [];
+
+  const games = main.data?.games ?? [];
   const mine = games.filter((g) => prefs.teams.includes(g.home) || prefs.teams.includes(g.away));
   const rest = games.filter((g) => !mine.includes(g));
-  const strip = [-1, 0, 1].map((n) => addDays(day, n));
-  const href = (d: string) => (d === today ? '/' : `/day/${d}`);
+  const isToday = day === today;
+  const label = (d: string, fallback: string) => (isToday ? fallback : formatLongDay(d));
+  const quiet = !main.isPending && games.length === 0;
+  const allQuiet = quiet && before.data?.games.length === 0 && after.data?.games.length === 0;
 
   return (
     <>
       <div className="daybar">
-        <h1 className="disp h1">{dayTitle(day)}</h1>
+        <h1 className={`disp h1 ${quiet ? 'accent' : ''}`}>{quiet ? `No games ${isToday ? 'tonight' : formatLongDay(day)}` : dayTitle(day)}</h1>
         <nav className="btn-row" aria-label="Days">
-          {strip.map((d) => (
-            <Link key={d} to={href(d)} className="btn mono" aria-current={d === shown ? 'page' : undefined}>
+          {[prev, day, next].map((d) => (
+            <Link key={d} to={d === today ? '/' : `/day/${d}`} className="btn mono" aria-current={d === day ? 'page' : undefined}>
               {formatWeekday(d)} {formatShortDay(d)}
             </Link>
           ))}
         </nav>
       </div>
-      {jumpTo && (
-        <p className="disp accent jump">
-          No games {day === today ? 'tonight' : 'this day'}. Next up: {dayTitle(jumpTo) === 'Tomorrow' ? 'tomorrow' : formatLongDay(jumpTo)}
-        </p>
-      )}
-      <p className="mono muted lede" style={{ marginTop: jumpTo ? 12 : 24 }}>
-        {isPending ? 'Loading…' : `${games.length} game${games.length === 1 ? '' : 's'}`}
-        {jumpTo && ` on ${formatLongDay(shown)}`}
+      <p className="mono muted lede" style={{ marginTop: 20 }}>
+        {main.isPending ? 'Loading…' : quiet ? (isToday ? formatLongDay(day) : 'Off night') : `${games.length} game${games.length === 1 ? '' : 's'}`}
         {mine.length > 0 && ` · ${mine.length} with your teams`} · times in {zoneName()}
       </p>
-      {error && <p className="empty">Couldn’t load games: {String(error.message)}</p>}
+      {main.error && <p className="empty">Couldn’t load games: {String(main.error.message)}</p>}
+      {allQuiet && main.data?.nextDay && (
+        <p className="foot">
+          Next games: <Link to={`/day/${main.data.nextDay}`}>{formatLongDay(main.data.nextDay)}</Link>
+        </p>
+      )}
 
       {mine.length > 0 && (
         <section>
@@ -68,10 +89,13 @@ export function Day() {
         </section>
       )}
 
-      {!isPending && !error && games.length === 0 && <p className="empty">No games scheduled.</p>}
+      <div className={`neighbors ${quiet ? '' : 'section thin'}`}>
+        <Neighbor day={prev} title={label(prev, 'Last night')} games={before.data?.games ?? []} pending={before.isPending} />
+        <Neighbor day={next} title={label(next, 'Tomorrow')} games={after.data?.games ?? []} pending={after.isPending} />
+      </div>
 
       {games.length > 0 && prefs.teams.length === 0 && (
-        <p className="foot" style={{ marginTop: 56 }}>
+        <p className="foot" style={{ marginTop: 40 }}>
           Want your teams on top? Follow them in <Link to="/settings">Settings</Link>.
         </p>
       )}

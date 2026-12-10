@@ -1,9 +1,65 @@
 import { Link, useParams } from 'react-router';
-import { BOX_STATS, classify, serviceLabel, type Broadcast } from '@ygg-nba/shared';
+import { BOX_STATS, classify, serviceLabel, type Broadcast, type TeamBox } from '@ygg-nba/shared';
 import { Logo } from '../components/Logo';
 import { WatchBlock } from '../components/Watch';
 import { useGame } from '../lib/api';
 import { formatLongDay, statusText, teamName, tipTime, winner } from '../lib/format';
+
+/** Player columns to show, in this order, by the source's labels. Offensive/defensive rebounds stay in the data. */
+const COLS = ['MIN', 'PTS', 'REB', 'AST', 'FG', '3PT', 'FT', 'STL', 'BLK', 'TO', 'PF', '+/-'];
+
+function PlayerTable({ box }: { box: TeamBox }) {
+  const idx = COLS.map((c) => box.labels.indexOf(c));
+  const played = box.players.filter((p) => !p.dnp);
+  const starters = played.filter((p) => p.starter);
+  const bench = played.filter((p) => !p.starter);
+  const out = box.players.filter((p) => p.dnp);
+  const cells = (stats: string[]) => idx.map((i, k) => <td key={COLS[k]}>{i >= 0 ? (stats[i] ?? '') : ''}</td>);
+  return (
+    <>
+      <h3 className="box-team disp" style={{ fontSize: 24 }}>
+        <Logo abbr={box.team} size={40} />
+        {teamName(box.team)}
+      </h3>
+      <div className="scroll">
+        <table className="table players">
+          <thead>
+            <tr>
+              <th className="team">Player</th>
+              {COLS.map((c) => <th key={c}>{c}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {[...starters, ...bench].map((p, i) => (
+              <tr key={p.id} className={i === starters.length && starters.length > 0 ? 'bench-start' : ''}>
+                <td className="player">
+                  {p.short}
+                  <span className="pos">{p.pos}</span>
+                </td>
+                {cells(p.stats)}
+              </tr>
+            ))}
+            {out.map((p) => (
+              <tr key={p.id} className="dnp">
+                <td className="player">
+                  {p.short}
+                  <span className="pos">{p.pos}</span>
+                </td>
+                <td colSpan={COLS.length} style={{ textAlign: 'left' }}>DNP{p.reason ? ` · ${p.reason.toLowerCase()}` : ''}</td>
+              </tr>
+            ))}
+            {box.totals.length > 0 && (
+              <tr className="totals">
+                <td className="player">Totals</td>
+                {cells(box.totals)}
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
 
 const SCOPES: { scope: Broadcast['scope']; label: string }[] = [
   { scope: 'national', label: 'National' },
@@ -85,6 +141,14 @@ export function Game() {
               </tbody>
             </table>
           </div>
+        </section>
+      )}
+
+      {away && home && (away.players.length > 0 || home.players.length > 0) && (
+        <section className="section">
+          <h2 className="disp h2">Box score{g.state === 'in' ? ' · live' : ''}</h2>
+          <PlayerTable box={away} />
+          <PlayerTable box={home} />
         </section>
       )}
 

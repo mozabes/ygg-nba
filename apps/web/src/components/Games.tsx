@@ -40,7 +40,7 @@ export function GameFeature({ game: g, mine }: { game: Game; mine: string[] }) {
   );
 }
 
-export function GameRow({ game: g, label }: { game: Game; label?: string }) {
+export function GameRow({ game: g, label, compact = false }: { game: Game; label?: string; compact?: boolean }) {
   const win = winner(g);
   const team = (abbr: string, score: number | null) => (
     <span className={`row-team ${win && win !== abbr ? 'loser' : ''}`}>
@@ -50,7 +50,7 @@ export function GameRow({ game: g, label }: { game: Game; label?: string }) {
     </span>
   );
   return (
-    <Link to={`/games/${g.id}`} className="row">
+    <Link to={`/games/${g.id}`} className={`row ${compact ? 'compact' : ''}`}>
       <span className={`mono ${g.state === 'in' ? 'accent' : 'muted'}`}>{label ?? statusText(g)}</span>
       <span className="row-match">
         {team(g.away, g.awayScore)} <span className="muted">at</span> {team(g.home, g.homeScore)}
@@ -58,7 +58,7 @@ export function GameRow({ game: g, label }: { game: Game; label?: string }) {
       <span className="row-watch">
         <WatchInline game={g} />
       </span>
-      <span className="row-end muted">{g.state === 'post' ? 'Box' : ''}</span>
+      {!compact && <span className="row-end muted">{g.state === 'post' ? 'Box' : ''}</span>}
     </Link>
   );
 }

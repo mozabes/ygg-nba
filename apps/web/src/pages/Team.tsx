@@ -5,7 +5,7 @@ import { useStandings, useTeamGames } from '../lib/api';
 import { formatShortDay, teamName, tipTime } from '../lib/format';
 import { usePrefs } from '../lib/prefs';
 import { Logo } from '../components/Logo';
-import { FollowButton } from './Teams';
+import { FollowButton } from '../components/TeamList';
 
 export function Team() {
   const abbr = (useParams().abbr ?? '').toUpperCase();

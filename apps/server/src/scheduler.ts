@@ -4,8 +4,11 @@ import { syncBoxes, syncDays, syncStandings } from './sync';
 
 const TICK_MS = 30_000;
 const FULL_EVERY_MS = 3 * 60 * 60 * 1000;
+// ESPN posts broadcasters late (often the day before or the day of), so today and tomorrow refresh hourly.
+const NEAR_EVERY_MS = 60 * 60 * 1000;
 
 let lastFull = 0;
+let lastNear = 0;
 let running = false;
 
 /** A game counts as live from two minutes before tip until the source calls it final. */
@@ -25,9 +28,13 @@ async function tick(): Promise<void> {
       await syncDays(addDays(easternDay(now), -1), 9);
       await syncBoxes();
       await syncStandings();
-      lastFull = now.getTime();
+      lastFull = lastNear = now.getTime();
       console.log(`[sync] full sync done`);
       return;
+    }
+    if (now.getTime() - lastNear > NEAR_EVERY_MS) {
+      await syncDays(easternDay(now), 2);
+      lastNear = now.getTime();
     }
     const days = liveDays(now);
     if (days.length === 0) return;
@@ -46,7 +53,7 @@ async function tick(): Promise<void> {
   }
 }
 
-/** Runs inside the server process: no cron. Full sync every 3 hours, live scores every 30 s while games are on. */
+/** Runs inside the server process: no cron. Full sync every 3 hours, today + tomorrow hourly, live scores every 30 s while games are on. */
 export function startScheduler(): void {
   void tick();
   setInterval(() => void tick(), TICK_MS);

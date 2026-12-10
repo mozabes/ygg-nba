@@ -7,7 +7,8 @@ export interface Prefs extends WatchPrefs {
 }
 
 const KEY = 'ygg-nba:prefs';
-const DEFAULTS: Prefs = { teams: [], market: null, services: ['league-pass'] };
+// No services by default: until you say what you have, games show their real broadcast listings.
+const DEFAULTS: Prefs = { teams: [], market: null, services: [] };
 
 let cache: Prefs | null = null;
 const listeners = new Set<() => void>();

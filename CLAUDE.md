@@ -49,13 +49,17 @@ apps/web          React 19 + Vite + react-router 7 + TanStack Query + ygg-ui. Th
   market; League Pass covers the rest. Team streams (DAZN team passes, team apps) are in-market
   only. Markets are simplified to one per team (NY and LA have two). When a game page shows a
   broadcaster as "unknown", add a rule to `broadcasters.ts`, with a test.
+- **Box scores:** team totals plus every player's line per game (stored when final, fetched
+  live and cached 30 s for a game in progress). No season averages or player pages.
 - **What is stored:** the current season in `data/ygg-nba.sqlite` (gitignored, rebuildable with
   backfill). A finished game with its box is never rewritten. Standings are snapshotted per day
   (history for free). Finished seasons could later be committed as frozen JSON.
 - Prefs (followed teams, market, services, theme) are per browser. No auth, no accounts.
-- **Design rules:** spacing is generous everywhere (sections ~112px apart, rows ~20px padding,
-  table cells ~14px; see the header of `styles/app.css`). If it feels roomy enough, it's still
-  probably cramped. Buttons in a row are separate with a 14px gap (`.btn-row` + `.btn`), never
-  joined or segmented. A first visit with no settings shows every game; settings only personalize.
+- **Design rules:** spacing is generous but not airy (sections ~72px apart, rows ~18px padding,
+  table cells ~13px; see the header of `styles/app.css`). Doubling it was too much. No headline
+  is bigger than the page heading. Buttons in a row are separate with a 14px gap (`.btn-row` + `.btn`), never
+  joined or segmented. A first visit with no settings shows every game with its real broadcast
+  listings; settings only personalize. An off night says so (red heading) and still shows last
+  night's results and tomorrow's slate; it never jumps to another day by itself.
 - **Logos:** `apps/web/public/logos/<ABBR>.webp` and `<ABBR>-dark.webp` (192px, from ESPN's logo
   CDN, team trademarks). Use `<Logo abbr size>`; theme.css shows the right version per theme.

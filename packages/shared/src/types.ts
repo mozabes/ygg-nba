@@ -37,10 +37,29 @@ export interface Game {
   broadcasts: Broadcast[];
 }
 
-/** Team totals for one game. Values are as displayed ("39-89", "44"). */
+/** One player's line in one game. `stats` follows the box's `labels` (MIN, PTS, FG, …). */
+export interface PlayerLine {
+  id: string;
+  name: string;
+  short: string;
+  jersey: string;
+  pos: string;
+  starter: boolean;
+  /** Didn't play; `reason` says why ("COACH'S DECISION", "INJURY"). */
+  dnp: boolean;
+  reason: string | null;
+  stats: string[];
+}
+
+/** One team's box for one game. Team values are as displayed ("39-89", "44"). */
 export interface TeamBox {
   team: string;
   stats: Record<string, string>;
+  /** Column labels for player lines, as the source orders them. */
+  labels: string[];
+  players: PlayerLine[];
+  /** The team totals row under the player lines, same order as `labels`. */
+  totals: string[];
 }
 
 export interface GameDetail extends Game {

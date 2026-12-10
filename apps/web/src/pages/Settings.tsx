@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Checkbox, Select } from '@mozabes/ygg-ui';
-import { Logo } from '../components/Logo';
-import { MARKETS, SERVICES, TEAMS } from '@ygg-nba/shared';
-import { setPrefs, toggleService, toggleTeam, usePrefs } from '../lib/prefs';
+import { TeamList } from '../components/TeamList';
+import { MARKETS, SERVICES } from '@ygg-nba/shared';
+import { setPrefs, toggleService, usePrefs } from '../lib/prefs';
 import { applyTheme, storedTheme, type ThemeChoice } from '../lib/theme';
 
 const THEMES: { value: ThemeChoice; label: string }[] = [
@@ -14,7 +14,6 @@ const THEMES: { value: ThemeChoice; label: string }[] = [
 export function Settings() {
   const prefs = usePrefs();
   const [theme, setTheme] = useState<ThemeChoice>(storedTheme());
-  const sorted = [...TEAMS].sort((a, b) => a.city.localeCompare(b.city));
 
   return (
     <>
@@ -23,23 +22,12 @@ export function Settings() {
       <div className="settings">
         <section>
           <h2 className="disp h2">Teams you follow</h2>
-          <div className="team-grid">
-            {sorted.map((t) => (
-              <div key={t.abbr} className="team-cell">
-                <span className="team-name">
-                  <Logo abbr={t.abbr} size={36} />
-                  {t.city} {t.name}
-                </span>
-                <button type="button" className="follow" aria-pressed={prefs.teams.includes(t.abbr)} aria-label={`Follow the ${t.name}`} onClick={() => toggleTeam(t.abbr)}>
-                  {prefs.teams.includes(t.abbr) ? 'Following' : 'Follow'}
-                </button>
-              </div>
-            ))}
-          </div>
+          <TeamList />
         </section>
 
         <section>
           <h2 className="disp h2">Where you watch from</h2>
+          <div className="narrow">
           <Select
             label="TV market"
             helpText="Games of teams in your market are blacked out on League Pass and shown on local channels instead."
@@ -51,6 +39,7 @@ export function Settings() {
               <option key={m} value={m}>{m}</option>
             ))}
           </Select>
+          </div>
         </section>
 
         <section>

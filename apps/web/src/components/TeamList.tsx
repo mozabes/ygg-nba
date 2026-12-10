@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { TEAMS, type Conference } from '@ygg-nba/shared';
-import { Logo } from '../components/Logo';
 import { toggleTeam, usePrefs } from '../lib/prefs';
+import { Logo } from './Logo';
 
 export function FollowButton({ abbr, name }: { abbr: string; name: string }) {
   const { teams } = usePrefs();
@@ -13,19 +13,19 @@ export function FollowButton({ abbr, name }: { abbr: string; name: string }) {
   );
 }
 
-export function Teams() {
+/** Every team, East then West, each with a follow button. Names link to the team page. */
+export function TeamList() {
   const conf = (c: Conference) => TEAMS.filter((t) => t.conf === c).sort((a, b) => a.city.localeCompare(b.city));
   return (
-    <>
-      <h1 className="disp h1" style={{ marginBottom: 56 }}>Teams</h1>
-      {(['East', 'West'] as const).map((c, i) => (
-        <section key={c} className={i ? 'section thin' : ''}>
-          <h2 className="disp h2">{c}</h2>
+    <div className="conf-lists">
+      {(['East', 'West'] as const).map((c) => (
+        <section key={c}>
+          <h3 className="disp conf-title">{c}</h3>
           <div className="team-grid">
             {conf(c).map((t) => (
               <div key={t.abbr} className="team-cell">
                 <Link to={`/teams/${t.abbr}`} className="team-name">
-                  <Logo abbr={t.abbr} size={40} />
+                  <Logo abbr={t.abbr} size={36} />
                   {t.city} {t.name}
                 </Link>
                 <FollowButton abbr={t.abbr} name={t.name} />
@@ -34,6 +34,6 @@ export function Teams() {
           </div>
         </section>
       ))}
-    </>
+    </div>
   );
 }

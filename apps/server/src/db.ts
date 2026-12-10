@@ -60,6 +60,10 @@ db.exec(`
   );
 `);
 
+// v2: player lines. Games boxed before this column existed are fetched again by gamesNeedingBox.
+const boxCols = db.prepare('PRAGMA table_info(team_box)').all() as { name: string }[];
+if (!boxCols.some((c) => c.name === 'players')) db.exec('ALTER TABLE team_box ADD COLUMN players TEXT');
+
 type Row = Record<string, string | number | null>;
 
 const toGame = (r: Row): Game => ({
@@ -133,23 +137,27 @@ export function gameById(id: string): Game | null {
   return r ? toGame(r) : null;
 }
 
-/** Finished games whose team box we haven't fetched yet. */
+/** Finished games whose box we haven't fetched yet, or fetched before player lines were stored. */
 export const gamesNeedingBox = (): string[] =>
-  (db.prepare(`SELECT id FROM games WHERE state = 'post' AND box_done = 0 AND detail NOT LIKE 'Postponed%' AND detail NOT LIKE 'Canceled%' ORDER BY start`).all() as Row[]).map((r) => String(r.id));
+  (
+    db.prepare(`SELECT id FROM games WHERE state = 'post' AND detail NOT LIKE 'Postponed%' AND detail NOT LIKE 'Canceled%'
+                  AND (box_done = 0 OR id IN (SELECT game_id FROM team_box WHERE players IS NULL))
+                ORDER BY start`).all() as Row[]
+  ).map((r) => String(r.id));
 
 export function saveBox(gameId: string, box: TeamBox[]): void {
-  const ins = db.prepare('INSERT OR REPLACE INTO team_box (game_id, team, stats) VALUES (?, ?, ?)');
+  const ins = db.prepare('INSERT OR REPLACE INTO team_box (game_id, team, stats, players) VALUES (?, ?, ?, ?)');
   db.exec('BEGIN');
-  for (const b of box) ins.run(gameId, b.team, JSON.stringify(b.stats));
+  for (const b of box) ins.run(gameId, b.team, JSON.stringify(b.stats), JSON.stringify({ labels: b.labels, players: b.players, totals: b.totals }));
   db.prepare('UPDATE games SET box_done = 1 WHERE id = ?').run(gameId);
   db.exec('COMMIT');
 }
 
 export const boxFor = (gameId: string): TeamBox[] =>
-  (db.prepare('SELECT team, stats FROM team_box WHERE game_id = ?').all(gameId) as Row[]).map((r) => ({
-    team: String(r.team),
-    stats: JSON.parse(String(r.stats)) as Record<string, string>,
-  }));
+  (db.prepare('SELECT team, stats, players FROM team_box WHERE game_id = ?').all(gameId) as Row[]).map((r): TeamBox => {
+    const p = r.players ? (JSON.parse(String(r.players)) as Pick<TeamBox, 'labels' | 'players' | 'totals'>) : { labels: [], players: [], totals: [] };
+    return { team: String(r.team), stats: JSON.parse(String(r.stats)) as Record<string, string>, ...p };
+  });
 
 export function saveStandings(day: string, rows: Standing[]): void {
   const ins = db.prepare(`INSERT OR REPLACE INTO standings (day, team, conf, seed, wins, losses, gb, streak, last_ten, home, road)

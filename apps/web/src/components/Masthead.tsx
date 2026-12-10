@@ -45,7 +45,6 @@ export function Masthead() {
       <nav className="nav" aria-label="Main">
         <NavLink to="/" end>Tonight</NavLink>
         <NavLink to="/standings">Standings</NavLink>
-        <NavLink to="/teams">Teams</NavLink>
         <NavLink to="/settings">Settings</NavLink>
       </nav>
     </header>
