@@ -27,6 +27,12 @@ export function App() {
               <Route path="*" element={<p className="empty">Nothing here.</p>} />
             </Routes>
           </main>
+          <footer className="site-foot">
+            <span>
+              Made by <a href="https://mikeobrien.io">Mike O’Brien</a>.
+            </span>
+            <span className="muted">Data from ESPN · Highlights from the NBA on YouTube</span>
+          </footer>
         </div>
       </BrowserRouter>
     </QueryClientProvider>

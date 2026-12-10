@@ -8,7 +8,7 @@ a { color: inherit; }
 a:hover { color: var(--nba-accent); }
 :focus-visible { outline: 2px solid var(--nba-accent); outline-offset: 3px; }
 
-.page { max-width: 1240px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 48px) 112px; }
+.page { max-width: 1240px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 48px) 56px; }
 .disp { font-family: var(--nba-font-display); font-weight: 400; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.05; }
 .mono { font-family: var(--nba-font-mono); font-variant-numeric: tabular-nums; }
 .muted { color: var(--nba-muted); }
@@ -151,3 +151,7 @@ a:hover { color: var(--nba-accent); }
 .table tr.clickable { cursor: pointer; }
 .table tr.clickable:hover td { background: var(--nba-tint); }
 .table .opp { display: inline-flex; align-items: center; gap: 12px; }
+
+/* ── footer ── */
+.site-foot { margin-top: 96px; border-top: 6px solid var(--nba-ink); padding-top: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; font-family: var(--nba-font-mono); font-size: 13px; }
+.site-foot a { text-decoration: underline; text-underline-offset: 3px; }
