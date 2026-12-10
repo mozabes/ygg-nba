@@ -76,6 +76,9 @@ apps/web          React 19 + Vite + react-router 7 + TanStack Query + ygg-ui. Th
   joined or segmented. A first visit with no settings shows every game with its real broadcast
   listings; settings only personalize. Tonight also shows last night's results and tomorrow's
   slate (other days don't); an off night says so in the red heading and never jumps ahead.
+- **ygg-sports** (`../ygg-sports`, linked as a folder): dates, watch types and the out-of-market
+  resolver, YouTube/quota/highlight sync, prefs and theme stores. Sport-independent code goes there,
+  not here; after changing it, typecheck and test all four sports apps.
 - **ygg-ui:** every control, link, heading, text run, table and card is a ygg-ui component
   (`npx --no-install ygg-ui docs <Name>`; `npx --no-install ygg-ui check` must stay clean).
   The look is the sports section, unchanged: `styles/theme.css` sets ygg-ui tokens (colours,
