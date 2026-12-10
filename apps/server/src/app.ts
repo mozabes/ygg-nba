@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { easternDay, isDay, seasonFor, team, type GameDetail } from '@ygg-nba/shared';
-import { boxFor, gameById, gamesForTeam, gamesOnDay, highlightsFor, nextGameDay, standingsAt } from './db';
+import { addDays } from '@ygg-nba/shared';
+import { cupGames, boxFor, gameById, gamesForTeam, gamesOnDay, highlightsFor, nextGameDay, standingsAt } from './db';
 import { liveBox } from './live';
 
 const api = new Hono()
@@ -24,6 +25,13 @@ const api = new Hono()
     const day = c.req.query('day');
     if (day && !isDay(day)) return c.json({ error: 'day must be YYYY-MM-DD' }, 400);
     return c.json(standingsAt(day));
+  })
+  .get('/cup', (c) => {
+    const today = easternDay();
+    const games = cupGames(seasonFor(today));
+    // The Cup page is in the nav from a week before the first Cup game to ten days after the last.
+    const active = games.length > 0 && addDays(games[0]!.day, -7) <= today && today <= addDays(games[games.length - 1]!.day, 10);
+    return c.json({ games, active });
   })
   .get('/teams/:abbr/games', (c) => {
     const t = team(c.req.param('abbr').toUpperCase());

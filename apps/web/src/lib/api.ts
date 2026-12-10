@@ -35,3 +35,6 @@ export const useTeamGames = (abbr: string) =>
     queryFn: () => get<{ team: string; season: number; games: Game[] }>(`/teams/${abbr}/games`),
     refetchInterval: (q) => liveInterval(q.state.data?.games),
   });
+
+/** The season's NBA Cup games, and whether the Cup is on now (it's in the nav only then). */
+export const useCup = () => useQuery({ queryKey: ['cup'], queryFn: () => get<{ games: Game[]; active: boolean }>('/cup'), staleTime: 300_000 });

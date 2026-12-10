@@ -78,6 +78,9 @@ db.exec(`
 // v2: player lines. Games boxed before this column existed are fetched again by gamesNeedingBox.
 const boxCols = db.prepare('PRAGMA table_info(team_box)').all() as { name: string }[];
 if (!boxCols.some((c) => c.name === 'players')) db.exec('ALTER TABLE team_box ADD COLUMN players TEXT');
+// v3: ESPN's game note (NBA Cup rounds). Filled in on the next sync of each day.
+const gameCols = db.prepare('PRAGMA table_info(games)').all() as { name: string }[];
+if (!gameCols.some((c) => c.name === 'note')) db.exec('ALTER TABLE games ADD COLUMN note TEXT');
 
 type Row = Record<string, string | number | null>;
 
@@ -99,6 +102,7 @@ const toGame = (r: Row): Game => ({
   awayRecord: r.away_record === null ? null : String(r.away_record),
   venue: r.venue === null ? null : String(r.venue),
   broadcasts: JSON.parse(String(r.broadcasts)) as Broadcast[],
+  note: r.note === null || r.note === undefined ? null : String(r.note),
   highlight: r.highlight ? String(r.highlight) : null,
 });
 
@@ -107,9 +111,9 @@ const GAME = `SELECT g.*, (SELECT video_id FROM highlights h WHERE h.game_id = g
 
 const upsert = db.prepare(`
   INSERT INTO games (id, season, season_type, start, day, home, away, home_score, away_score, state, detail,
-                     home_lines, away_lines, home_record, away_record, venue, broadcasts, updated_at)
+                     home_lines, away_lines, home_record, away_record, venue, broadcasts, note, updated_at)
   VALUES (:id, :season, :seasonType, :start, :day, :home, :away, :homeScore, :awayScore, :state, :detail,
-          :homeLines, :awayLines, :homeRecord, :awayRecord, :venue, :broadcasts, :now)
+          :homeLines, :awayLines, :homeRecord, :awayRecord, :venue, :broadcasts, :note, :now)
   ON CONFLICT (id) DO UPDATE SET
     season = excluded.season, season_type = excluded.season_type, start = excluded.start, day = excluded.day,
     home = excluded.home, away = excluded.away, home_score = excluded.home_score, away_score = excluded.away_score,
@@ -117,8 +121,10 @@ const upsert = db.prepare(`
     home_record = excluded.home_record, away_record = excluded.away_record, venue = excluded.venue,
     -- keep the last broadcast list we saw if the source drops it after the game
     broadcasts = CASE WHEN excluded.broadcasts = '[]' THEN games.broadcasts ELSE excluded.broadcasts END,
+    note = COALESCE(excluded.note, games.note),
     updated_at = excluded.updated_at
-  WHERE games.box_done = 0
+  -- a boxed game is final and frozen, except that a note it never had may be added
+  WHERE games.box_done = 0 OR (games.note IS NULL AND excluded.note IS NOT NULL)
 `);
 
 export function saveGames(games: Game[]): void {
@@ -131,7 +137,7 @@ export function saveGames(games: Game[]): void {
         homeScore: g.homeScore, awayScore: g.awayScore, state: g.state, detail: g.detail,
         homeLines: JSON.stringify(g.homeLines), awayLines: JSON.stringify(g.awayLines),
         homeRecord: g.homeRecord, awayRecord: g.awayRecord, venue: g.venue,
-        broadcasts: JSON.stringify(g.broadcasts), now,
+        broadcasts: JSON.stringify(g.broadcasts), note: g.note, now,
       });
     }
     db.exec('COMMIT');
@@ -256,3 +262,7 @@ export const gamesMissingHighlights = (): { id: string; day: string; away: strin
 
 export const countFinishedGames = (): number =>
   Number((db.prepare(`SELECT COUNT(*) AS n FROM games WHERE state = 'post' AND season_type <> 1 AND detail NOT LIKE 'Postponed%'`).get() as Row).n);
+
+/** Every NBA Cup game of a season, in order. */
+export const cupGames = (season: number): Game[] =>
+  (db.prepare(`${GAME} WHERE g.season = ? AND g.note LIKE 'NBA Cup%' ORDER BY g.start`).all(season) as Row[]).map(toGame);

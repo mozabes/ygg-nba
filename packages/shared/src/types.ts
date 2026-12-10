@@ -35,6 +35,8 @@ export interface Game {
   awayRecord: string | null;
   venue: string | null;
   broadcasts: Broadcast[];
+  /** ESPN's note on the game, e.g. "NBA Cup - Group Play", "NBA Cup - Semifinals"; null for most games. */
+  note: string | null;
   /** YouTube video id of NBA's full game highlights, once posted. */
   highlight: string | null;
 }
@@ -112,3 +114,18 @@ export const BOX_STATS: readonly { key: string; label: string }[] = [
   { key: 'fastBreakPoints', label: 'Fast-break pts' },
   { key: 'largestLead', label: 'Largest lead' },
 ];
+
+/** The NBA Cup round a game belongs to, from its note: "Group Play", "Quarterfinals", "Semifinals", "Championship". */
+export function cupRound(g: { note: string | null }): string | null {
+  const m = /NBA Cup\s*[-–:]?\s*(.+)$/i.exec(g.note ?? '');
+  return m ? m[1]!.trim() : null;
+}
+
+/** A short label for a Cup game: "NBA Cup" in group play, else the round ("Cup semifinal"). */
+export function cupLabel(g: { note: string | null }): string | null {
+  const r = cupRound(g);
+  if (!r) return null;
+  if (/group/i.test(r)) return 'NBA Cup';
+  if (/champ|final$/i.test(r) && !/semi|quarter/i.test(r)) return 'Cup final';
+  return `Cup ${r.replace(/s$/, '').toLowerCase()}`;
+}

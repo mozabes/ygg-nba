@@ -4,11 +4,13 @@ import { useStandings } from '../lib/api';
 import { formatLongDay } from '../lib/format';
 import { usePrefs } from '../lib/prefs';
 import { team } from '@ygg-nba/shared';
+import { useNavigate } from 'react-router';
 import { Logo } from '../components/Logo';
 
 const pct = (s: Standing) => (s.wins + s.losses === 0 ? '.000' : (s.wins / (s.wins + s.losses)).toFixed(3).replace(/^0/, ''));
 
 function ConfTable({ name, rows, mine }: { name: string; rows: Standing[]; mine: string[] }) {
+  const navigate = useNavigate();
   return (
     <section aria-label={`${name}ern Conference`}>
       <Heading level={2} className="disp h2 conf-head">{name}</Heading>
@@ -32,7 +34,8 @@ function ConfTable({ name, rows, mine }: { name: string; rows: Standing[]; mine:
             const cls = [mine.includes(s.team) && 'mine', s.seed === 6 && 'cut-playoff', s.seed === 10 && 'cut-playin'].filter(Boolean).join(' ');
             const t = team(s.team);
             return (
-              <tr key={s.team} className={cls}>
+              // The whole row opens the team; the name stays a real link for keyboards and screen readers.
+              <tr key={s.team} className={`clickable ${cls}`} onClick={() => navigate(`/teams/${s.team}`)}>
                 <td className="seed">{s.seed}</td>
                 <td className="team">
                   <span className="with-dot">

@@ -1,5 +1,5 @@
-import { Card, Link, Text } from '@mozabes/ygg-ui';
-import type { Game } from '@ygg-nba/shared';
+import { Card, Link, Tag, Text } from '@mozabes/ygg-ui';
+import { cupLabel, type Game } from '@ygg-nba/shared';
 import { shortName, statusText, winner } from '../lib/format';
 import { Logo } from './Logo';
 import { WatchBlock, WatchInline } from './Watch';
@@ -30,7 +30,10 @@ export function GameFeature({ game: g, mine }: { game: Game; mine: string[] }) {
   return (
     <Card href={`/games/${g.id}`} variant="ghost" padded={false} gap="large" className="feature">
       <div className="feature-status mono">
-        <span className={g.state === 'in' ? 'accent' : ''}>{statusText(g)}</span>
+        <span className="with-tag">
+          <span className={g.state === 'in' ? 'accent' : ''}>{statusText(g)}</span>
+          <CupTag game={g} />
+        </span>
         <span className="muted">{shortName(mine.includes(g.away) ? g.away : g.home)}</span>
       </div>
       <div className="feature-teams">
@@ -40,6 +43,12 @@ export function GameFeature({ game: g, mine }: { game: Game; mine: string[] }) {
       <WatchBlock game={g} />
     </Card>
   );
+}
+
+/** "NBA Cup" on group-play games, the round on knockout games ("Cup semifinal"); nothing otherwise. */
+export function CupTag({ game }: { game: Game }) {
+  const label = cupLabel(game);
+  return label ? <Tag variant="primary" className="cup-tag">{label}</Tag> : null;
 }
 
 export function GameRow({ game: g, label, compact = false }: { game: Game; label?: string; compact?: boolean }) {
@@ -56,6 +65,7 @@ export function GameRow({ game: g, label, compact = false }: { game: Game; label
       <span className={`mono ${g.state === 'in' ? 'accent' : 'muted'}`}>{label ?? statusText(g)}</span>
       <span className="row-match">
         {team(g.away, g.awayScore)} <span className="muted">at</span> {team(g.home, g.homeScore)}
+        <CupTag game={g} />
       </span>
       <span className="row-watch">
         <WatchInline game={g} />

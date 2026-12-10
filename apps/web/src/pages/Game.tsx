@@ -1,6 +1,6 @@
 import { AspectRatio, Button, Heading, Link, SimpleTable, Text } from '@mozabes/ygg-ui';
 import { useParams } from 'react-router';
-import { BOX_STATS, classify, serviceLabel, type Broadcast, type TeamBox } from '@ygg-nba/shared';
+import { BOX_STATS, easternDay, classify, serviceLabel, type Broadcast, type TeamBox } from '@ygg-nba/shared';
 import { Logo } from '../components/Logo';
 import { WatchBlock } from '../components/Watch';
 import { useGame } from '../lib/api';
@@ -91,8 +91,11 @@ export function Game() {
 
   const side = (abbr: string, score: number | null, rec: string | null, cls: string) => (
     <div className={`side ${cls}`}>
-      <Logo abbr={abbr} size={96} />
-      <Link href={`/teams/${abbr}`} className="kicker" style={{ textDecoration: 'none' }}>{teamName(abbr)}</Link>
+      {/* Logo and name are one link to the team; display: contents keeps the column's spacing. */}
+      <Link href={`/teams/${abbr}`} className="side-link">
+        <Logo abbr={abbr} size={96} />
+        <span className="kicker">{teamName(abbr)}</span>
+      </Link>
       <span className={`disp big ${win && win !== abbr ? 'loser' : ''}`}>{score ?? abbr}</span>
       <span className="mono muted" style={{ fontSize: 13 }}>{rec ?? ''}</span>
     </div>
@@ -101,7 +104,7 @@ export function Game() {
   return (
     <>
       <Text className="mono muted meta">
-        {formatLongDay(g.day)} · {tipTime(g.start)}
+        <Link href={g.day === easternDay() ? '/' : `/day/${g.day}`} className="day-link">{formatLongDay(g.day)}</Link> · {tipTime(g.start)}
         {g.venue && ` · ${g.venue}`}
       </Text>
       <div className="score-head">

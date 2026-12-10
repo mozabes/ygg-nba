@@ -3,6 +3,8 @@ import { BrowserRouter, Link as RouterLink, Navigate, Route, Routes, useLocation
 import { Container, LinkProvider, Link, matchHref, SiteFooter, Text, type LinkComponentProps } from '@mozabes/ygg-ui';
 import type { ReactNode } from 'react';
 import { Masthead } from './components/Masthead';
+import { About } from './pages/About';
+import { Cup } from './pages/Cup';
 import { Day } from './pages/Day';
 import { Game } from './pages/Game';
 import { Settings } from './pages/Settings';
@@ -43,11 +45,21 @@ export function App() {
                 <Route path="/teams/:abbr" element={<Team />} />
                 <Route path="/games/:id" element={<Game />} />
                 <Route path="/settings" element={<Settings />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/cup" element={<Cup />} />
                 <Route path="*" element={<Text className="empty">Nothing here.</Text>} />
               </Routes>
             </main>
-            <SiteFooter className="site-foot" end={<Text as="span" size="inherit" className="muted">Data from ESPN · Highlights from the NBA on YouTube</Text>}>
-              Made by <Link href="https://mikeobrien.io">Mike O’Brien</Link>.
+            <SiteFooter
+              className="site-foot"
+              end={
+                <span className="foot-end">
+                  <Text as="span" size="inherit" className="muted">Data from ESPN · Highlights from the NBA on YouTube</Text>
+                  <Link href="/about">About this site</Link>
+                </span>
+              }
+            >
+              Made by <Link href="https://mikeobrien.io">Mike O’Brien</Link> with <Link href="https://github.com/mozabes/ygg-ui">ygg-ui</Link>.
             </SiteFooter>
           </Container>
         </Routing>

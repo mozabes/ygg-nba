@@ -3,6 +3,7 @@ import { Button, Link, MoonIcon, Navbar, Stack, SunIcon, Text, useIsLinkActive }
 import { easternDay, seasonFor, seasonLabel } from '@ygg-nba/shared';
 import { applyTheme, isDark } from '../lib/theme';
 import { formatLongDay } from '../lib/format';
+import { useCup } from '../lib/api';
 
 function ThemeButton() {
   const [dark, setDark] = useState(isDark());
@@ -26,6 +27,7 @@ function NavItem({ href, end, children }: { href: string; end?: boolean; childre
 /* The paper's masthead: title row, a heavy rule, then the section links on their own row. */
 export function Masthead() {
   const today = easternDay();
+  const cup = useCup().data?.active ?? false;
   return (
     <Navbar
       stacked
@@ -48,6 +50,7 @@ export function Masthead() {
     >
       <NavItem href="/" end>Tonight</NavItem>
       <NavItem href="/standings">Standings</NavItem>
+      {cup && <NavItem href="/cup">NBA Cup</NavItem>}
       <NavItem href="/settings">Settings</NavItem>
     </Navbar>
   );

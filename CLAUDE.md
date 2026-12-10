@@ -61,6 +61,11 @@ apps/web          React 19 + Vite + react-router 7 + TanStack Query + ygg-ui. Th
   it falls back to the public feed (newest 15). `quota.ts` caps use at 2,000 of the 10,000
   daily units and stops until midnight Pacific on quotaExceeded. Visitors never trigger calls.
   `npm run highlights` syncs and prints coverage, missing games and unmatched titles.
+- **NBA Cup:** ESPN notes each Cup game ("NBA Cup - Group Play", "- Quarterfinals", "- Semifinals",
+  "NBA Cup Championship"); stored as `games.note`, read with `cupRound`/`cupLabel` in shared. Cup games
+  carry a tag on cards and rows; `/cup` (knockout rounds + group-play records; the notes don't say
+  which group, so no group tables) is in the nav from a week before the first Cup game to ten days after the last.
+- **About page** (`/about`) is a scaffold: sections marked `[Draft]` are Mike's to write.
 - **What is stored:** the current season in `data/ygg-nba.sqlite` (gitignored, rebuildable with
   backfill). A finished game with its box is never rewritten. Standings are snapshotted per day
   (history for free). Finished seasons could later be committed as frozen JSON.

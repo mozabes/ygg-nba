@@ -71,6 +71,7 @@ function toGame(ev: Json): Game | null {
     awayRecord: record(a),
     venue: comp.venue?.fullName ?? null,
     broadcasts: broadcasts(comp),
+    note: ((comp.notes ?? []) as Json[]).map((n) => String(n.headline ?? '')).find(Boolean) ?? null,
     highlight: null,
   };
 }
