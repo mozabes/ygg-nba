@@ -184,15 +184,15 @@ export function Game() {
                 <tr>
                   <th className="team">
                     <span className="compare-team">
-                      <Logo abbr={g.away} size={28} />
                       {g.away}
+                      <Logo abbr={g.away} size={28} />
                     </span>
                   </th>
                   <th style={{ textAlign: 'center' }} />
                   <th>
                     <span className="compare-team end">
-                      {g.home}
                       <Logo abbr={g.home} size={28} />
+                      {g.home}
                     </span>
                   </th>
                 </tr>
