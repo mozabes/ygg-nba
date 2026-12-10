@@ -1,4 +1,4 @@
-import { Heading, Link, Text } from '@mozabes/ygg-ui';
+import { Button, Heading, Link, Text } from '@mozabes/ygg-ui';
 // ygg-ui gap: Button with href forwards only aria-label, so it can't carry aria-current; the
 // day links are Links styled as buttons (.btn) instead.
 import { useParams } from 'react-router';
@@ -52,9 +52,9 @@ export function Day() {
         <Heading level={1} className={`disp h1 ${quiet ? 'accent' : ''}`}>{quiet ? `No games ${isToday ? 'tonight' : formatLongDay(day)}` : dayTitle(day)}</Heading>
         <nav className="btn-row" aria-label="Days">
           {[prev, day, next].map((d) => (
-            <Link key={d} href={d === today ? '/' : `/day/${d}`} className="btn mono" aria-current={d === day ? 'page' : undefined}>
+            <Button key={d} href={d === today ? '/' : `/day/${d}`} className="btn mono" aria-current={d === day ? 'page' : undefined}>
               {formatWeekday(d)} {formatShortDay(d)}
-            </Link>
+            </Button>
           ))}
         </nav>
       </div>

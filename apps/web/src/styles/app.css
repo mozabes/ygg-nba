@@ -1,14 +1,12 @@
 /* ygg-nba's layout: the newspaper sports section, unchanged by the move to ygg-ui. ygg-ui
    components carry these class names (className lands on each component's root), and these
    unlayered rules win over ygg-ui's layered ones. Colours and fonts are ygg-ui tokens, set in
-   theme.css. Rules marked "ygg-ui gap" exist only because ygg-ui can't produce this look yet.
+   theme.css. Where ygg-ui can't produce the look, fix ygg-ui rather than override it here.
    Spacing is generous but not airy: sections ~72px apart, rows ~18px padding, cells ~13px.
    Buttons in a row always have a gap between them; nothing is joined. */
 
 html, body { background: var(--ygg-body-background-color); color: var(--ygg-text-strong); }
 body { margin: 0; font-family: var(--ygg-font-sans); font-size: 16px; line-height: 1.55; }
-a { color: inherit; }
-a:hover { color: var(--ygg-text-accent); }
 :focus-visible { outline: 2px solid var(--ygg-text-accent); outline-offset: 3px; }
 
 .page { max-width: 1240px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 48px) 56px; min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; }
@@ -29,15 +27,11 @@ a:hover { color: var(--ygg-text-accent); }
 .icon-btn { width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center; background: transparent; color: var(--ygg-text-strong); border: 1px solid var(--ygg-text-strong); cursor: pointer; padding: 0; }
 .icon-btn:hover { color: var(--ygg-text-accent); border-color: var(--ygg-text-accent); }
 
-/* ── masthead ── */
-.mast { padding-top: 36px; }
-.mast-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 32px; border-bottom: 6px solid var(--ygg-text-strong); padding-bottom: 16px; }
-.mast-title { font-size: clamp(48px, 8vw, 72px); text-decoration: none; }
+/* ── masthead (Navbar stacked; its rules and spacing are tokens in theme.css) ── */
+.mast-title { font-size: clamp(48px, 8vw, 72px); }
 .mast-title:hover { color: inherit; }
 .mast-right { display: flex; align-items: center; gap: 24px; font-size: 14px; }
-.nav { display: flex; flex-wrap: wrap; gap: 8px 32px; border-bottom: 1px solid var(--ygg-text-strong); padding: 14px 0; }
-.nav a { padding: 6px 0; font-weight: 600; text-decoration: none; }
-.nav a.active { color: var(--ygg-text-accent); }
+.nav-link { padding: 6px 0; font-weight: 600; }
 
 /* ── headings ── */
 .h1 { margin: 56px 0 16px; font-size: clamp(48px, 8vw, 88px); }
@@ -55,7 +49,7 @@ a:hover { color: var(--ygg-text-accent); }
 
 /* ── feature cards (your teams) ── */
 .features { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 32px; }
-.feature { padding: 24px 0 28px; border-top: 2px solid var(--ygg-text-strong); text-decoration: none; }
+.feature { padding: 24px 0 28px; border-width: 2px 0 0; border-color: var(--ygg-text-strong); }
 .feature-status { display: flex; justify-content: space-between; gap: 16px; font-size: 14px; }
 .feature-teams { display: grid; grid-template-columns: auto 1fr auto; row-gap: 12px; column-gap: 16px; align-items: center; }
 .feature-teams .disp { font-size: 52px; }
@@ -157,28 +151,18 @@ a:hover { color: var(--ygg-text-accent); }
 .table .opp { display: inline-flex; align-items: center; gap: 12px; }
 
 /* ── footer ── */
-.site-foot { margin-top: 96px; border-top: 6px solid var(--ygg-text-strong); padding-top: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; font-family: var(--ygg-font-mono); font-size: 13px; }
+/* SiteFooter with no columns: one line under the rule (rule, padding, type are tokens in theme.css). */
+.site-foot { margin-top: 96px; font-family: var(--ygg-font-mono); }
 .site-foot a { text-decoration: underline; text-underline-offset: 3px; }
 
-/* ── ygg-ui gaps: where its components' own look differs from the paper's ── */
-/* SimpleTable: className lands on its scroll frame; the table inside takes ygg-ui's font,
-   a tinted header band and top-aligned cells. The paper wants mono figures, a 2px rule under
-   a plain header, and middle-aligned rows. */
-.table > table { font: inherit; color: inherit; }
-.table th { background: none; color: inherit; vertical-align: middle; }
-.table td { vertical-align: middle; }
-.compare { width: max-content; max-width: 100%; }
-/* Card: no padding, chrome or hover lift for the feature cards; the paper's top rule instead. */
-.feature { --ygg-card-body-padding: 0; background: none; border-width: 2px 0 0; border-color: var(--ygg-text-strong); box-shadow: none; transform: none; }
-/* Link / Button: the paper's own link, row and button treatments, not ygg-ui's. */
-.row, .feature, .team-name, .nav a, .mast-title { color: inherit; text-decoration: none; }
-.btn, .icon-btn, .follow { box-shadow: none; }
+/* The paper's links are plain: rows, cards, team names, the masthead. */
+.row, .feature, .team-name, .mast-title { color: inherit; text-decoration: none; }
+.feature:hover { color: var(--ygg-text-accent); }
 
 /* team logos: show the version made for this background */
 .logo-dark { display: none; }
 :root.ygg-theme-dark .logo-light { display: none; }
 :root.ygg-theme-dark .logo-dark { display: block; }
-.feature-body { display: flex; flex-direction: column; gap: 20px; }
 .conf-head { font-size: clamp(40px, 6vw, 56px); }
 
 /* "Following" dot: a real circle, centred on its line (a ● glyph sits low in Anton and Plex). */

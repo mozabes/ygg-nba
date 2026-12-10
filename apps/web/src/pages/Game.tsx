@@ -23,7 +23,7 @@ function PlayerTable({ box }: { box: TeamBox }) {
         {teamName(box.team)}
       </Heading>
       <div className="scroll">
-        <SimpleTable bordered={false} className="table players">
+        <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono className="table players">
           <thead>
             <tr>
               <th className="team">Player</th>
@@ -146,7 +146,7 @@ export function Game() {
         <section className="section">
           <Heading level={2} className="disp h2">Line score</Heading>
           <div className="scroll">
-            <SimpleTable bordered={false} className="table">
+            <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono className="table">
               <thead>
                 <tr>
                   <th className="team">Team</th>
@@ -180,7 +180,7 @@ export function Game() {
         <section className="section">
           <Heading level={2} className="disp h2">Team stats</Heading>
           <div className="scroll">
-            <SimpleTable bordered={false} className="table compare">
+            <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono className="table compare">
               <thead>
                 <tr>
                   <th className="team">

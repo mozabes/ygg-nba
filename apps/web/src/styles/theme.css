@@ -4,6 +4,24 @@
    every colour on the site comes from here. Loaded after @mozabes/ygg-ui/styles. */
 
 :root {
+  /* ygg-ui component tokens: links in the text's colour, red on hover. */
+  --ygg-link-color: currentColor;
+  --ygg-link-hover-color: var(--ygg-text-accent);
+  /* The masthead (Navbar stacked) and the one-line footer. */
+  --ygg-navbar-background: none;
+  --ygg-navbar-padding: 36px 0 14px;
+  --ygg-navbar-gap: 8px 32px;
+  --ygg-navbar-stack-space: 16px;
+  --ygg-navbar-divider: 6px solid var(--ygg-text-strong);
+  --ygg-navbar-border: 1px solid var(--ygg-text-strong);
+  --ygg-navbar-link-color: var(--ygg-text-strong);
+  --ygg-navbar-link-hover-color: var(--ygg-text-strong);
+  --ygg-navbar-active-color: var(--ygg-text-accent);
+  --ygg-navbar-active-decoration: none;
+  --ygg-site-footer-border: 6px solid var(--ygg-text-strong);
+  --ygg-site-footer-padding-block: 20px 0;
+  --ygg-site-footer-fine-color: var(--ygg-text-strong);
+  --ygg-site-footer-fine-size: 13px;
   --ygg-font-sans: 'IBM Plex Sans', system-ui, sans-serif;
   --ygg-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --ygg-font-display: 'Anton', 'Impact', sans-serif;

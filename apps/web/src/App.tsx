@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Link as RouterLink, Navigate, Route, Routes, useLocation } from 'react-router';
-import { Container, LinkProvider, Link, matchHref, Stack, Text, type LinkComponentProps } from '@mozabes/ygg-ui';
+import { Container, LinkProvider, Link, matchHref, SiteFooter, Text, type LinkComponentProps } from '@mozabes/ygg-ui';
 import type { ReactNode } from 'react';
 import { Masthead } from './components/Masthead';
 import { Day } from './pages/Day';
@@ -46,13 +46,9 @@ export function App() {
                 <Route path="*" element={<Text className="empty">Nothing here.</Text>} />
               </Routes>
             </main>
-            {/* ygg-ui gap: SiteFooter always lays out link columns; this is a rule and one fine-print line. */}
-            <Stack as="footer" direction="row" justify="between" wrap className="site-foot">
-              <Text as="span" size="inherit">
-                Made by <Link href="https://mikeobrien.io">Mike O’Brien</Link>.
-              </Text>
-              <Text as="span" size="inherit" className="muted">Data from ESPN · Highlights from the NBA on YouTube</Text>
-            </Stack>
+            <SiteFooter className="site-foot" end={<Text as="span" size="inherit" className="muted">Data from ESPN · Highlights from the NBA on YouTube</Text>}>
+              Made by <Link href="https://mikeobrien.io">Mike O’Brien</Link>.
+            </SiteFooter>
           </Container>
         </Routing>
       </BrowserRouter>

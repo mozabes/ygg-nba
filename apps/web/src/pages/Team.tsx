@@ -51,7 +51,7 @@ export function Team() {
         {!isPending && played.length === 0 && <Text className="empty">No finished games stored yet.</Text>}
         {played.length > 0 && (
           <div className="scroll">
-            <SimpleTable bordered={false} className="table">
+            <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono className="table">
               <thead>
                 <tr>
                   <th>Date</th>

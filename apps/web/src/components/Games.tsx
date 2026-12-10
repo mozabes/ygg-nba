@@ -28,9 +28,7 @@ export function GameFeature({ game: g, mine }: { game: Game; mine: string[] }) {
     );
   };
   return (
-    <Card href={`/games/${g.id}`} variant="ghost" className="feature">
-      {/* Card puts children in its own body element, so the rows' spacing lives on this wrapper. */}
-      <div className="feature-body">
+    <Card href={`/games/${g.id}`} variant="ghost" padded={false} gap="large" className="feature">
       <div className="feature-status mono">
         <span className={g.state === 'in' ? 'accent' : ''}>{statusText(g)}</span>
         <span className="muted">{shortName(mine.includes(g.away) ? g.away : g.home)}</span>
@@ -40,7 +38,6 @@ export function GameFeature({ game: g, mine }: { game: Game; mine: string[] }) {
         {line('home')}
       </div>
       <WatchBlock game={g} />
-      </div>
     </Card>
   );
 }

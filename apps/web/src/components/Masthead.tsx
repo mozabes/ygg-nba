@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink } from 'react-router';
-import { Button, Link, MoonIcon, Stack, SunIcon, Text } from '@mozabes/ygg-ui';
+import { Button, Link, MoonIcon, Navbar, Stack, SunIcon, Text, useIsLinkActive } from '@mozabes/ygg-ui';
 import { easternDay, seasonFor, seasonLabel } from '@ygg-nba/shared';
 import { applyTheme, isDark } from '../lib/theme';
 import { formatLongDay } from '../lib/format';
@@ -19,28 +18,37 @@ function ThemeButton() {
   );
 }
 
-/* ygg-ui gap: Navbar puts the links beside the brand; the paper has a title row, a heavy rule
-   inside the column, then the section links on their own row. */
+function NavItem({ href, end, children }: { href: string; end?: boolean; children: React.ReactNode }) {
+  const active = useIsLinkActive()(href, end);
+  return <Link href={href} className="nav-link" aria-current={active ? 'page' : undefined}>{children}</Link>;
+}
+
+/* The paper's masthead: title row, a heavy rule, then the section links on their own row. */
 export function Masthead() {
   const today = easternDay();
   return (
-    <header className="mast">
-      <Stack direction="row" justify="between" align="center" wrap className="mast-top">
+    <Navbar
+      stacked
+      plainLinks
+      navLabel="Main"
+      className="mast"
+      brand={
         <Link href="/" className="disp mast-title">
           YGG <Text as="span" size="inherit" className="accent">NBA</Text>
         </Link>
+      }
+      actions={
         <Stack direction="row" align="center" className="mast-right">
           <Text as="span" size="inherit" className="mono">
             {formatLongDay(today)} · {seasonLabel(seasonFor(today))}
           </Text>
           <ThemeButton />
         </Stack>
-      </Stack>
-      <nav className="nav" aria-label="Main">
-        <NavLink to="/" end>Tonight</NavLink>
-        <NavLink to="/standings">Standings</NavLink>
-        <NavLink to="/settings">Settings</NavLink>
-      </nav>
-    </header>
+      }
+    >
+      <NavItem href="/" end>Tonight</NavItem>
+      <NavItem href="/standings">Standings</NavItem>
+      <NavItem href="/settings">Settings</NavItem>
+    </Navbar>
   );
 }

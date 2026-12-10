@@ -12,7 +12,7 @@ function ConfTable({ name, rows, mine }: { name: string; rows: Standing[]; mine:
   return (
     <section aria-label={`${name}ern Conference`}>
       <Heading level={2} className="disp h2 conf-head">{name}</Heading>
-      <SimpleTable bordered={false} className="table">
+      <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono className="table">
         <thead>
           <tr>
             <th className="seed" aria-label="Seed" />
