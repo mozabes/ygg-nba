@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { easternDay, isDay, seasonFor, team, type GameDetail } from '@ygg-nba/shared';
-import { boxFor, gameById, gamesForTeam, gamesOnDay, nextGameDay, standingsAt } from './db';
+import { boxFor, gameById, gamesForTeam, gamesOnDay, highlightsFor, nextGameDay, standingsAt } from './db';
 import { liveBox } from './live';
 
 const api = new Hono()
@@ -17,7 +17,7 @@ const api = new Hono()
     if (!g) return c.json({ error: 'not found' }, 404);
     // A game in progress gets its box live (cached briefly); a finished one from the database.
     const box = g.state === 'in' ? await liveBox(g.id) : boxFor(g.id);
-    const detail: GameDetail = { ...g, box };
+    const detail: GameDetail = { ...g, box, highlights: highlightsFor(g.id) };
     return c.json(detail);
   })
   .get('/standings', (c) => {

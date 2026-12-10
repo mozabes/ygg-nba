@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import type { Broadcast, Game, GameState, Standing, TeamBox } from '@ygg-nba/shared';
+import type { Broadcast, Game, GameState, Highlight, HighlightMatch, Standing, TeamBox } from '@ygg-nba/shared';
 import { env } from './env';
 
 /**
@@ -44,6 +44,14 @@ db.exec(`
     stats TEXT NOT NULL,
     PRIMARY KEY (game_id, team)
   );
+  CREATE TABLE IF NOT EXISTS highlights (
+    game_id TEXT NOT NULL REFERENCES games (id),
+    kind TEXT NOT NULL,
+    video_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    published TEXT NOT NULL,
+    PRIMARY KEY (game_id, kind)
+  );
   CREATE TABLE IF NOT EXISTS standings (
     day TEXT NOT NULL,
     team TEXT NOT NULL,
@@ -84,7 +92,11 @@ const toGame = (r: Row): Game => ({
   awayRecord: r.away_record === null ? null : String(r.away_record),
   venue: r.venue === null ? null : String(r.venue),
   broadcasts: JSON.parse(String(r.broadcasts)) as Broadcast[],
+  highlight: r.highlight ? String(r.highlight) : null,
 });
+
+/** Every game read goes through this, so each one carries its highlight id. */
+const GAME = `SELECT g.*, (SELECT video_id FROM highlights h WHERE h.game_id = g.id AND h.kind = 'full') AS highlight FROM games g`;
 
 const upsert = db.prepare(`
   INSERT INTO games (id, season, season_type, start, day, home, away, home_score, away_score, state, detail,
@@ -123,17 +135,17 @@ export function saveGames(games: Game[]): void {
 }
 
 export const gamesOnDay = (day: string): Game[] =>
-  (db.prepare('SELECT * FROM games WHERE day = ? ORDER BY start, id').all(day) as Row[]).map(toGame);
+  (db.prepare(`${GAME} WHERE g.day = ? ORDER BY g.start, g.id`).all(day) as Row[]).map(toGame);
 
 /** The first day after `day` that has games, or null at the end of the stored schedule. */
 export const nextGameDay = (day: string): string | null =>
   ((db.prepare('SELECT MIN(day) AS d FROM games WHERE day > ?').get(day) as Row)?.d as string | null) ?? null;
 
 export const gamesForTeam = (team: string, season: number): Game[] =>
-  (db.prepare('SELECT * FROM games WHERE season = ? AND season_type <> 1 AND (home = ? OR away = ?) ORDER BY start').all(season, team, team) as Row[]).map(toGame);
+  (db.prepare(`${GAME} WHERE g.season = ? AND g.season_type <> 1 AND (g.home = ? OR g.away = ?) ORDER BY g.start`).all(season, team, team) as Row[]).map(toGame);
 
 export function gameById(id: string): Game | null {
-  const r = db.prepare('SELECT * FROM games WHERE id = ?').get(id) as Row | undefined;
+  const r = db.prepare(`${GAME} WHERE g.id = ?`).get(id) as Row | undefined;
   return r ? toGame(r) : null;
 }
 
@@ -187,3 +199,23 @@ export function standingsAt(day?: string): { day: string | null; rows: Standing[
 
 export const lastStandingsDay = (): string | null =>
   ((db.prepare('SELECT MAX(day) AS d FROM standings').get() as Row)?.d as string | null) ?? null;
+
+/** Attaches a matched YouTube upload to its game. Returns false when no stored game matches. */
+export function saveHighlight(m: HighlightMatch, u: { videoId: string; title: string; published: string }): boolean {
+  const g = db.prepare('SELECT id FROM games WHERE day = ? AND home = ? AND away = ?').get(m.day, m.home, m.away) as Row | undefined;
+  if (!g) return false;
+  db.prepare('INSERT OR REPLACE INTO highlights (game_id, kind, video_id, title, published) VALUES (?, ?, ?, ?, ?)').run(String(g.id), m.kind, u.videoId, u.title, u.published);
+  return true;
+}
+
+export const highlightsFor = (gameId: string): Highlight[] =>
+  (db.prepare("SELECT kind, video_id, title FROM highlights WHERE game_id = ? ORDER BY kind = 'extended'").all(gameId) as Row[]).map((r) => ({
+    videoId: String(r.video_id),
+    kind: r.kind as Highlight['kind'],
+    title: String(r.title),
+  }));
+
+/** The earliest day with a finished game that has no full highlights yet: how far back to look. */
+export const oldestMissingHighlightDay = (): string | null =>
+  ((db.prepare(`SELECT MIN(day) AS d FROM games g WHERE state = 'post' AND season_type <> 1
+                AND NOT EXISTS (SELECT 1 FROM highlights h WHERE h.game_id = g.id AND h.kind = 'full')`).get() as Row)?.d as string | null) ?? null;

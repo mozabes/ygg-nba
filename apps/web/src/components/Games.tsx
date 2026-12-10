@@ -58,7 +58,7 @@ export function GameRow({ game: g, label, compact = false }: { game: Game; label
       <span className="row-watch">
         <WatchInline game={g} />
       </span>
-      {!compact && <span className="row-end muted">{g.state === 'post' ? 'Box' : ''}</span>}
+      {!compact && <span className={`row-end ${g.highlight ? 'accent' : 'muted'}`}>{g.state === 'post' ? (g.highlight ? '▶ Highlights' : 'Box') : ''}</span>}
     </Link>
   );
 }

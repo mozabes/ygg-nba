@@ -40,7 +40,6 @@ export function Day() {
   const mine = games.filter((g) => prefs.teams.includes(g.home) || prefs.teams.includes(g.away));
   const rest = games.filter((g) => !mine.includes(g));
   const isToday = day === today;
-  const label = (d: string, fallback: string) => (isToday ? fallback : formatLongDay(d));
   const quiet = !main.isPending && games.length === 0;
   const allQuiet = quiet && before.data?.games.length === 0 && after.data?.games.length === 0;
 
@@ -89,10 +88,13 @@ export function Day() {
         </section>
       )}
 
-      <div className={`neighbors ${quiet ? '' : 'section thin'}`}>
-        <Neighbor day={prev} title={label(prev, 'Last night')} games={before.data?.games ?? []} pending={before.isPending} />
-        <Neighbor day={next} title={label(next, 'Tomorrow')} games={after.data?.games ?? []} pending={after.isPending} />
-      </div>
+      {/* Only tonight gets last night's results and tomorrow's slate; other days stand alone. */}
+      {isToday && (
+        <div className={`neighbors ${quiet ? '' : 'section thin'}`}>
+          <Neighbor day={prev} title="Last night" games={before.data?.games ?? []} pending={before.isPending} />
+          <Neighbor day={next} title="Tomorrow" games={after.data?.games ?? []} pending={after.isPending} />
+        </div>
+      )}
 
       {games.length > 0 && prefs.teams.length === 0 && (
         <p className="foot" style={{ marginTop: 40 }}>

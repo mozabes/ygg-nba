@@ -118,6 +118,29 @@ export function Game() {
         </section>
       )}
 
+      {g.highlights.length > 0 && (
+        <section className="section">
+          <h2 className="disp h2">Highlights</h2>
+          <div className="video">
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${g.highlights[0]!.videoId}`}
+              title={g.highlights[0]!.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          </div>
+          <div className="btn-row" style={{ marginTop: 20 }}>
+            {g.highlights.map((h) => (
+              <a key={h.videoId} className="btn" href={`https://www.youtube.com/watch?v=${h.videoId}`} target="_blank" rel="noreferrer">
+                {h.kind === 'extended' ? 'Extended highlights' : 'Full game highlights'} on YouTube ↗
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+
       {g.state !== 'pre' && (
         <section className="section">
           <h2 className="disp h2">Line score</h2>

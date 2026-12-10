@@ -11,4 +11,6 @@ export const env = {
   DB_PATH: path(process.env.DB_PATH ?? 'data/ygg-nba.sqlite'),
   SYNC: process.env.SYNC !== '0',
   WEB_DIST: process.env.WEB_DIST ? path(process.env.WEB_DIST) : null,
+  /** Optional. Lets highlights reach back through the season; without it only new uploads are seen. */
+  YOUTUBE_API_KEY: process.env.YOUTUBE_API_KEY || null,
 };

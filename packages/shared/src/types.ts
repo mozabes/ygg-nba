@@ -35,6 +35,14 @@ export interface Game {
   awayRecord: string | null;
   venue: string | null;
   broadcasts: Broadcast[];
+  /** YouTube video id of NBA's full game highlights, once posted. */
+  highlight: string | null;
+}
+
+export interface Highlight {
+  videoId: string;
+  kind: 'full' | 'extended';
+  title: string;
 }
 
 /** One player's line in one game. `stats` follows the box's `labels` (MIN, PTS, FG, …). */
@@ -64,6 +72,7 @@ export interface TeamBox {
 
 export interface GameDetail extends Game {
   box: TeamBox[];
+  highlights: Highlight[];
 }
 
 export interface Standing {

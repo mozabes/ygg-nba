@@ -1,5 +1,6 @@
 import { addDays, easternDay } from '@ygg-nba/shared';
 import { gamesOnDay } from './db';
+import { backfillHighlights, syncHighlightFeed } from './highlights';
 import { syncBoxes, syncDays, syncStandings } from './sync';
 
 const TICK_MS = 30_000;
@@ -9,6 +10,10 @@ const NEAR_EVERY_MS = 60 * 60 * 1000;
 
 let lastFull = 0;
 let lastNear = 0;
+let lastFeed = 0;
+let lastBackfill = 0;
+const FEED_EVERY_MS = 10 * 60 * 1000;
+const BACKFILL_EVERY_MS = 6 * 60 * 60 * 1000;
 let running = false;
 
 /** A game counts as live from two minutes before tip until the source calls it final. */
@@ -31,6 +36,18 @@ async function tick(): Promise<void> {
       lastFull = lastNear = now.getTime();
       console.log(`[sync] full sync done`);
       return;
+    }
+    // Highlights: NBA's feed holds only the newest 15 uploads, so poll it often; the API backfill
+    // (only with YOUTUBE_API_KEY) catches anything the feed missed.
+    if (now.getTime() - lastFeed > FEED_EVERY_MS) {
+      lastFeed = now.getTime();
+      const n = await syncHighlightFeed().catch((e: unknown) => (console.error('[highlights]', e instanceof Error ? e.message : e), 0));
+      if (n) console.log(`[highlights] ${n} from the feed`);
+    }
+    if (now.getTime() - lastBackfill > BACKFILL_EVERY_MS) {
+      lastBackfill = now.getTime();
+      const n = await backfillHighlights().catch((e: unknown) => (console.error('[highlights]', e instanceof Error ? e.message : e), 0));
+      if (n) console.log(`[highlights] ${n} from the uploads playlist`);
     }
     if (now.getTime() - lastNear > NEAR_EVERY_MS) {
       await syncDays(easternDay(now), 2);

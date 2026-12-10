@@ -51,6 +51,11 @@ apps/web          React 19 + Vite + react-router 7 + TanStack Query + ygg-ui. Th
   broadcaster as "unknown", add a rule to `broadcasters.ts`, with a test.
 - **Box scores:** team totals plus every player's line per game (stored when final, fetched
   live and cached 30 s for a game in progress). No season averages or player pages.
+- **Highlights:** NBA's YouTube uploads matched to games by title (`matchHighlight` in shared:
+  "AWAY at HOME | … | FULL GAME HIGHLIGHTS | Month D, YYYY", plus "EXTENDED:" cuts). The public
+  feed has only the 15 newest uploads, so it is polled every 10 min; with `YOUTUBE_API_KEY` the
+  server also walks the uploads playlist back through the season (every 6 h, cheap on quota).
+  Embedded with youtube-nocookie on the game page.
 - **What is stored:** the current season in `data/ygg-nba.sqlite` (gitignored, rebuildable with
   backfill). A finished game with its box is never rewritten. Standings are snapshotted per day
   (history for free). Finished seasons could later be committed as frozen JSON.
@@ -59,7 +64,7 @@ apps/web          React 19 + Vite + react-router 7 + TanStack Query + ygg-ui. Th
   table cells ~13px; see the header of `styles/app.css`). Doubling it was too much. No headline
   is bigger than the page heading. Buttons in a row are separate with a 14px gap (`.btn-row` + `.btn`), never
   joined or segmented. A first visit with no settings shows every game with its real broadcast
-  listings; settings only personalize. An off night says so (red heading) and still shows last
-  night's results and tomorrow's slate; it never jumps to another day by itself.
+  listings; settings only personalize. Tonight also shows last night's results and tomorrow's
+  slate (other days don't); an off night says so in the red heading and never jumps ahead.
 - **Logos:** `apps/web/public/logos/<ABBR>.webp` and `<ABBR>-dark.webp` (192px, from ESPN's logo
   CDN, team trademarks). Use `<Logo abbr size>`; theme.css shows the right version per theme.

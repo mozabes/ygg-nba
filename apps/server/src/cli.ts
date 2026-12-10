@@ -4,6 +4,7 @@
  * npm run backfill -- 2026-10-20 2026-11-30
  */
 import { addDays, easternDay, isDay } from '@ygg-nba/shared';
+import { backfillHighlights, syncHighlightFeed } from './highlights';
 import { syncBoxes, syncDays, syncStandings } from './sync';
 
 const [cmd, a, b] = process.argv.slice(2);
@@ -14,7 +15,8 @@ if (cmd === 'sync') {
   const games = await syncDays(addDays(easternDay(), -1), 9);
   const boxes = await syncBoxes();
   await syncStandings();
-  console.log(`${games.length} games, ${boxes} new boxes, standings saved`);
+  const hl = (await syncHighlightFeed()) + (await backfillHighlights());
+  console.log(`${games.length} games, ${boxes} new boxes, standings saved, ${hl} highlights`);
 } else if (cmd === 'backfill' && a && isDay(a)) {
   const to = b && isDay(b) ? b : addDays(easternDay(), -1);
   const n = days(a, to);

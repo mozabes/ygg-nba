@@ -63,8 +63,9 @@ a:hover { color: var(--nba-accent); }
 
 /* ── list rows (all games, logs) ── */
 .rows { border-top: 2px solid var(--nba-ink); }
-.row { display: grid; grid-template-columns: 104px minmax(220px, 1.4fr) minmax(160px, 1fr) 56px; gap: 20px; align-items: center; padding: 18px 0; border-bottom: 1px solid var(--nba-rule); text-decoration: none; }
-.row:hover .row-match { color: var(--nba-accent); }
+.row { display: grid; grid-template-columns: 104px minmax(220px, 1.4fr) minmax(160px, 1fr) 110px; gap: 20px; align-items: center; padding: 18px 12px; margin: 0 -12px; border-bottom: 1px solid var(--nba-rule); text-decoration: none; }
+/* Hover tints the whole row; text colours stay put (winner and loser keep their contrast). */
+.row:hover { background: var(--nba-tint); color: inherit; }
 .row-match { font-weight: 600; font-size: 18px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
 .row-team { display: inline-flex; align-items: center; gap: 12px; }
 .row-watch { font-size: 15px; }
@@ -98,7 +99,8 @@ a:hover { color: var(--nba-accent); }
 .score-head .side.home { text-align: right; align-items: flex-end; }
 .score-head .big { font-size: clamp(64px, 12vw, 128px); }
 .score-head .mid { text-align: center; padding-bottom: 24px; }
-.compare td:nth-child(2) { text-align: center; font-family: var(--nba-font-body); color: var(--nba-muted); }
+.compare { width: auto; min-width: min(100%, 520px); }
+.compare td:nth-child(2) { padding-inline: 40px; text-align: center; font-family: var(--nba-font-body); color: var(--nba-muted); }
 .compare td:first-child { text-align: left; }
 .compare td:last-child { text-align: right; }
 .compare .lead { font-weight: 600; color: var(--nba-ink); }
@@ -140,3 +142,7 @@ a:hover { color: var(--nba-accent); }
 .box-team + .scroll { margin-bottom: 48px; }
 .conf-lists { display: grid; gap: 48px; }
 .conf-title { margin: 0 0 12px; font-size: 22px; color: var(--nba-muted); }
+
+/* ── highlights ── */
+.video { position: relative; width: 100%; max-width: 960px; aspect-ratio: 16 / 9; background: var(--nba-tint); }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
