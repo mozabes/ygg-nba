@@ -91,15 +91,13 @@ export function Day() {
         </Section>
       )}
 
-      {/* Only tonight gets last night's results and tomorrow's slate; other days stand alone. */}
-      {isToday && (
-        <Section divider={!quiet} aria-label="Last night and tomorrow">
-          <Grid minColumnWidth="30rem" gap="4xLarge">
-            <Neighbor day={prev} title="Last night" games={before.data?.games ?? []} pending={before.isPending} />
-            <Neighbor day={next} title="Tomorrow" games={after.data?.games ?? []} pending={after.isPending} />
-          </Grid>
-        </Section>
-      )}
+      {/* The day before and after, beside every day ("Last night" and "Tomorrow" on tonight). */}
+      <Section divider={!quiet} aria-label="The day before and after">
+        <Grid minColumnWidth="30rem" gap="4xLarge">
+          <Neighbor day={prev} title={isToday ? 'Last night' : 'Night before'} games={before.data?.games ?? []} pending={before.isPending} />
+          <Neighbor day={next} title={isToday ? 'Tomorrow' : 'Night after'} games={after.data?.games ?? []} pending={after.isPending} />
+        </Grid>
+      </Section>
 
       {games.length > 0 && prefs.teams.length === 0 && (
         <Text tone="muted">
