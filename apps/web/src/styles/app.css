@@ -99,7 +99,7 @@ a:hover { color: var(--nba-accent); }
 .score-head .side.home { text-align: right; align-items: flex-end; }
 .score-head .big { font-size: clamp(64px, 12vw, 128px); }
 .score-head .mid { text-align: center; padding-bottom: 24px; }
-.compare { width: auto; min-width: min(100%, 520px); }
+.compare { width: auto; min-width: min(100%, 520px); margin: 0 auto; }
 .compare td:nth-child(2) { padding-inline: 40px; text-align: center; font-family: var(--nba-font-body); color: var(--nba-muted); }
 .compare td:first-child { text-align: left; }
 .compare td:last-child { text-align: right; }
