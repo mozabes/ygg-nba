@@ -15,7 +15,7 @@ function ConfTable({ name, rows, mine }: { name: string; rows: Standing[]; mine:
       <SimpleTable bordered={false} className="table">
         <thead>
           <tr>
-            <th aria-label="Seed" />
+            <th className="seed" aria-label="Seed" />
             <th className="team">Team</th>
             <th>W</th>
             <th>L</th>

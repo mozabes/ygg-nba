@@ -185,3 +185,6 @@ a:hover { color: var(--ygg-text-accent); }
 .with-dot { display: inline-flex; align-items: center; gap: 0.35em; }
 .mine-dot { display: inline-block; flex: none; width: 0.4em; height: 0.4em; min-width: 8px; min-height: 8px; border-radius: 50%; background: var(--ygg-text-accent); }
 .disp.with-dot .mine-dot { transform: translateY(-0.06em); } /* centre on the capitals, not the line box */
+
+/* Standings: the seed column keeps an inset, so the number isn't against the edge (or the tint). */
+.table td.seed, .table th.seed { padding-left: 12px; }
