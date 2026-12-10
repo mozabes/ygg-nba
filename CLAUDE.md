@@ -74,8 +74,8 @@ apps/web          React 19 + Vite + react-router 7 + TanStack Query + ygg-ui. Th
   table cells ~13px; pages are `Stack gap="4xLarge"`). Doubling it was too much. No headline
   is bigger than the page heading. Buttons in a row are separate (a `Stack direction="row"` with a gap), never
   joined or segmented. A first visit with no settings shows every game with its real broadcast
-  listings; settings only personalize. Every day also shows the night before and after
-  ("Last night" and "Tomorrow" on Tonight); an off night says so in the red heading and never jumps ahead.
+  listings; settings only personalize. Every day also shows the day before and after,
+  titled by weekday ("Last night" and "Tomorrow" on Tonight); an off night says so in the red heading and never jumps ahead.
 - **ygg-sports** (`../ygg-sports`, linked as a folder): dates, watch types and the out-of-market
   resolver, YouTube/quota/highlight sync, prefs and theme stores. Sport-independent code goes there,
   not here; after changing it, typecheck and test all four sports apps.

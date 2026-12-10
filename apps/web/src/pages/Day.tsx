@@ -3,7 +3,7 @@ import { useParams } from 'react-router';
 import { addDays, easternDay, isDay, type Game } from '@ygg-nba/shared';
 import { GameFeature, GameRow } from '../components/Games';
 import { useDay } from '../lib/api';
-import { dayTitle, formatLongDay, formatShortDay, formatWeekday, zoneName } from '../lib/format';
+import { dayTitle, formatLongDay, formatShortDay, formatWeekday, formatWeekdayLong, zoneName } from '../lib/format';
 import { usePrefs } from '../lib/prefs';
 
 /** Yesterday's results or tomorrow's slate, beside the main day. */
@@ -91,11 +91,11 @@ export function Day() {
         </Section>
       )}
 
-      {/* The day before and after, beside every day ("Last night" and "Tomorrow" on tonight). */}
+      {/* The day before and after, beside every day (by weekday; "Last night" and "Tomorrow" on tonight). */}
       <Section divider={!quiet} aria-label="The day before and after">
         <Grid minColumnWidth="30rem" gap="4xLarge">
-          <Neighbor day={prev} title={isToday ? 'Last night' : 'Night before'} games={before.data?.games ?? []} pending={before.isPending} />
-          <Neighbor day={next} title={isToday ? 'Tomorrow' : 'Night after'} games={after.data?.games ?? []} pending={after.isPending} />
+          <Neighbor day={prev} title={isToday ? 'Last night' : formatWeekdayLong(prev)} games={before.data?.games ?? []} pending={before.isPending} />
+          <Neighbor day={next} title={isToday ? 'Tomorrow' : formatWeekdayLong(next)} games={after.data?.games ?? []} pending={after.isPending} />
         </Grid>
       </Section>
 

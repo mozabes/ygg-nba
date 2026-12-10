@@ -15,6 +15,9 @@ const asDate = (day: string) => new Date(`${day}T12:00:00Z`);
 export const formatLongDay = (day: string) => longDay.format(asDate(day));
 export const formatShortDay = (day: string) => shortDay.format(asDate(day));
 export const formatWeekday = (day: string) => weekday.format(asDate(day));
+const weekdayLong = new Intl.DateTimeFormat(undefined, { weekday: 'long', timeZone: 'UTC' });
+/** "Tuesday". */
+export const formatWeekdayLong = (day: string) => weekdayLong.format(asDate(day));
 
 export function dayTitle(day: string): string {
   const today = easternDay();
