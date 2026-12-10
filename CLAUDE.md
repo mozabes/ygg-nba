@@ -34,7 +34,7 @@ apps/server       Hono on Node 22, node:sqlite (no native deps). espn.ts is the 
                   live scores every 30 s only while a game is on, box + standings on each final.
 apps/web          React 19 + Vite + react-router 7 + TanStack Query + ygg-ui. The look is
                   "sports section": Anton / IBM Plex, heavy rules, one red. Dark is the default.
-                  styles/theme.css holds every colour; styles/app.css lays out.
+                  styles/theme.css holds every colour; layout is ygg-ui, app.css the rest.
 ```
 
 ## Rules
@@ -71,8 +71,8 @@ apps/web          React 19 + Vite + react-router 7 + TanStack Query + ygg-ui. Th
   (history for free). Finished seasons could later be committed as frozen JSON.
 - Prefs (followed teams, market, services, theme) are per browser. No auth, no accounts.
 - **Design rules:** spacing is generous but not airy (sections ~72px apart, rows ~18px padding,
-  table cells ~13px; see the header of `styles/app.css`). Doubling it was too much. No headline
-  is bigger than the page heading. Buttons in a row are separate with a 14px gap (`.btn-row` + `.btn`), never
+  table cells ~13px; pages are `Stack gap="4xLarge"`). Doubling it was too much. No headline
+  is bigger than the page heading. Buttons in a row are separate (a `Stack direction="row"` with a gap), never
   joined or segmented. A first visit with no settings shows every game with its real broadcast
   listings; settings only personalize. Tonight also shows last night's results and tomorrow's
   slate (other days don't); an off night says so in the red heading and never jumps ahead.
@@ -81,9 +81,10 @@ apps/web          React 19 + Vite + react-router 7 + TanStack Query + ygg-ui. Th
   not here; after changing it, typecheck and test all four sports apps.
 - **ygg-ui:** every control, link, heading, text run, table and card is a ygg-ui component
   (`npx --no-install ygg-ui docs <Name>`; `npx --no-install ygg-ui check` must stay clean).
-  The look is the sports section, unchanged: `styles/theme.css` sets ygg-ui tokens (colours,
-  fonts, square corners), and `styles/app.css` keeps the paper's layout as classes on the
-  components' roots. Rules there marked "ygg-ui gap" are overrides ygg-ui can't avoid yet;
-  fix the gap in ygg-ui and delete the rule. Don't trade the paper's look for ygg-ui defaults.
+  The look is the sports section: `styles/theme.css` sets ygg-ui tokens (colours, fonts, square
+  corners, capital headlines, heavy and thin section rules). Layout is ygg-ui (Stack, Grid, Row
+  `detail`, Section `divider="heavy"`, SimpleTable row markers and row links); `styles/app.css` holds
+  only the basketball-specific bits (scoreboard, team-stat comparison, feature cards). When a look
+  is missing, add it to ygg-ui rather than an override here.
 - **Logos:** `apps/web/public/logos/<ABBR>.webp` and `<ABBR>-dark.webp` (192px, from ESPN's logo
-  CDN, team trademarks). Use `<Logo abbr size>`; theme.css shows the right version per theme.
+  CDN, team trademarks). Use `<Logo abbr size>` (ygg-ui `Image` with `darkSrc`).

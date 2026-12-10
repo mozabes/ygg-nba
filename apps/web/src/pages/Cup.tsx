@@ -1,5 +1,4 @@
-import { Heading, Link, SimpleTable, Text } from '@mozabes/ygg-ui';
-import { useNavigate } from 'react-router';
+import { EmptyState, Grid, Heading, Link, PageHeader, RowList, Section, SimpleTable, Stack, Text } from '@mozabes/ygg-ui';
 import { cupRound, team, type Game } from '@ygg-nba/shared';
 import { GameRow } from '../components/Games';
 import { Logo } from '../components/Logo';
@@ -33,37 +32,38 @@ function groupRecords(games: Game[]): CupRecord[] {
 }
 
 function Records({ conf, rows, mine }: { conf: 'East' | 'West'; rows: CupRecord[]; mine: string[] }) {
-  const navigate = useNavigate();
   const list = rows.filter((r) => team(r.team)?.conf === conf);
   return (
-    <section aria-label={`${conf} group play`}>
-      <Heading level={3} className="disp h3">{conf}</Heading>
-      <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono className="table">
+    <Stack as="section" aria-label={`${conf} group play`} gap="small">
+      <Heading level={3} size="xLarge" tone="muted">{conf}</Heading>
+      <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono>
         <thead>
           <tr>
             <th>Team</th>
-            <th>W</th>
-            <th>L</th>
-            <th>Diff</th>
+            <th data-align="end">W</th>
+            <th data-align="end">L</th>
+            <th data-align="end">Diff</th>
           </tr>
         </thead>
         <tbody>
           {list.map((r) => (
-            <tr key={r.team} className={`clickable ${mine.includes(r.team) ? 'mine' : ''}`} onClick={() => navigate(`/teams/${r.team}`)}>
-              <td className="team">
-                <Link href={`/teams/${r.team}`}>
+            <tr key={r.team} data-highlight={mine.includes(r.team) || undefined}>
+              <td>
+                <Stack direction="row" align="center" gap="small">
                   <Logo abbr={r.team} size={28} />
-                  {team(r.team)?.city}
-                </Link>
+                  <Link href={`/teams/${r.team}`} data-row-link className="plain">
+                    <Text as="span" size="small" weight="semibold" tone="inherit">{team(r.team)?.city}</Text>
+                  </Link>
+                </Stack>
               </td>
-              <td>{r.wins}</td>
-              <td>{r.losses}</td>
-              <td>{r.diff > 0 ? `+${r.diff}` : r.diff}</td>
+              <td data-align="end">{r.wins}</td>
+              <td data-align="end">{r.losses}</td>
+              <td data-align="end">{r.diff > 0 ? `+${r.diff}` : r.diff}</td>
             </tr>
           ))}
         </tbody>
       </SimpleTable>
-    </section>
+    </Stack>
   );
 }
 
@@ -73,30 +73,31 @@ export function Cup() {
   const games = data?.games ?? [];
   const rows = groupRecords(games);
   return (
-    <>
-      <Heading level={1} className="disp h1">NBA Cup</Heading>
-      <Text className="muted lede">The in-season tournament: group play in November, then a knockout to the final in December.</Text>
-      {isPending && <Text className="empty">Loading…</Text>}
-      {!isPending && games.length === 0 && <Text className="empty">No Cup games this season yet.</Text>}
+    <Stack gap="4xLarge">
+      <PageHeader
+        title="NBA Cup"
+        size="6xLarge"
+        subtitle={<Text as="span" tone="muted">The in-season tournament: group play in November, then a knockout to the final in December.</Text>}
+      />
+      {isPending && <Text tone="muted">Loading…</Text>}
+      {!isPending && games.length === 0 && <EmptyState title="No Cup games this season yet" />}
       {KNOCKOUT.map((round) => {
         const list = games.filter((g) => (cupRound(g) ?? '').toLowerCase() === round.toLowerCase());
         if (list.length === 0) return null;
         return (
-          <section key={round} className="section">
-            <Heading level={2} className="disp h2">{round === 'Championship' ? 'Final' : round}</Heading>
-            <div className="rows">{list.map((g) => <GameRow key={g.id} game={g} />)}</div>
-          </section>
+          <Section key={round} title={round === 'Championship' ? 'Final' : round} divider="heavy">
+            <RowList>{list.map((g) => <GameRow key={g.id} game={g} />)}</RowList>
+          </Section>
         );
       })}
       {rows.length > 0 && (
-        <section className="section">
-          <Heading level={2} className="disp h2">Group play</Heading>
-          <div className="neighbors">
+        <Section title="Group play" divider="heavy">
+          <Grid minColumnWidth="22rem" gap="4xLarge">
             <Records conf="East" rows={rows} mine={mine} />
             <Records conf="West" rows={rows} mine={mine} />
-          </div>
-        </section>
+          </Grid>
+        </Section>
       )}
-    </>
+    </Stack>
   );
 }

@@ -1,65 +1,52 @@
-import { Heading, Link, SimpleTable, Text } from '@mozabes/ygg-ui';
-import type { Standing } from '@ygg-nba/shared';
+import { EmptyState, Grid, Heading, Link, PageHeader, SimpleTable, Stack, Text } from '@mozabes/ygg-ui';
+import { team, type Standing } from '@ygg-nba/shared';
+import { MineDot } from '../components/Games';
+import { Logo } from '../components/Logo';
 import { useStandings } from '../lib/api';
 import { formatLongDay } from '../lib/format';
 import { usePrefs } from '../lib/prefs';
-import { team } from '@ygg-nba/shared';
-import { useNavigate } from 'react-router';
-import { Logo } from '../components/Logo';
 
 const pct = (s: Standing) => (s.wins + s.losses === 0 ? '.000' : (s.wins / (s.wins + s.losses)).toFixed(3).replace(/^0/, ''));
 
 function ConfTable({ name, rows, mine }: { name: string; rows: Standing[]; mine: string[] }) {
-  const navigate = useNavigate();
   return (
-    <section aria-label={`${name}ern Conference`}>
-      <Heading level={2} className="disp h2 conf-head">{name}</Heading>
-      <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono className="table">
+    <Stack as="section" aria-label={`${name}ern Conference`} gap="large">
+      <Heading level={2} size="3xLarge">{name}</Heading>
+      <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono stickyColumn>
         <thead>
           <tr>
-            <th className="seed" aria-label="Seed" />
-            <th className="team">Team</th>
-            <th>W</th>
-            <th>L</th>
-            <th>Pct</th>
-            <th>GB</th>
-            <th>Home</th>
-            <th>Road</th>
-            <th>L10</th>
-            <th>Strk</th>
+            <th aria-label="Team" />
+            {['W', 'L', 'Pct', 'GB', 'Home', 'Road', 'L10', 'Strk'].map((h) => (
+              <th key={h} data-align="end">{h}</th>
+            ))}
           </tr>
         </thead>
         <tbody>
           {rows.map((s) => {
-            const cls = [mine.includes(s.team) && 'mine', s.seed === 6 && 'cut-playoff', s.seed === 10 && 'cut-playin'].filter(Boolean).join(' ');
             const t = team(s.team);
             return (
-              // The whole row opens the team; the name stays a real link for keyboards and screen readers.
-              <tr key={s.team} className={`clickable ${cls}`} onClick={() => navigate(`/teams/${s.team}`)}>
-                <td className="seed">{s.seed}</td>
-                <td className="team">
-                  <span className="with-dot">
-                    <Link href={`/teams/${s.team}`}>
-                      <Logo abbr={s.team} size={28} />
-                      {t ? t.city : s.team}
+              // Heavy rule: the playoff line after 6th; dashed: the play-in line after 10th.
+              // The whole row opens the team; the name is the real link for keyboards and screen readers.
+              <tr key={s.team} data-highlight={mine.includes(s.team) || undefined} data-break={s.seed === 6 ? 'strong' : s.seed === 10 ? 'dashed' : undefined}>
+                <td>
+                  <Stack direction="row" align="center" gap="small">
+                    <Text as="span" size="xSmall" tone="faint" className="seed">{s.seed}</Text>
+                    <Logo abbr={s.team} size={28} />
+                    <Link href={`/teams/${s.team}`} data-row-link className="plain">
+                      <Text as="span" size="small" weight="semibold" tone="inherit">{t ? t.city : s.team}</Text>
                     </Link>
-                    {mine.includes(s.team) && <span className="mine-dot" role="img" aria-label="following" />}
-                  </span>
+                    {mine.includes(s.team) && <MineDot />}
+                  </Stack>
                 </td>
-                <td>{s.wins}</td>
-                <td>{s.losses}</td>
-                <td>{pct(s)}</td>
-                <td>{s.gb === '0' || s.gb === '-' ? '—' : s.gb}</td>
-                <td>{s.home}</td>
-                <td>{s.road}</td>
-                <td>{s.lastTen}</td>
-                <td>{s.streak}</td>
+                {[s.wins, s.losses, pct(s), s.gb === '0' || s.gb === '-' ? '—' : s.gb, s.home, s.road, s.lastTen, s.streak].map((v, k) => (
+                  <td key={k} data-align="end">{v}</td>
+                ))}
               </tr>
             );
           })}
         </tbody>
       </SimpleTable>
-    </section>
+    </Stack>
   );
 }
 
@@ -68,23 +55,26 @@ export function Standings() {
   const { teams } = usePrefs();
   const rows = data?.rows ?? [];
   return (
-    <>
-      <Heading level={1} className="disp h1" style={{ marginBottom: 56 }}>The Standings</Heading>
-      {isPending && <Text className="empty">Loading…</Text>}
-      {error && <Text className="empty">Couldn’t load standings.</Text>}
-      {data && rows.length === 0 && <Text className="empty">No standings yet. The server saves them after its first sync.</Text>}
+    <Stack gap="4xLarge">
+      <PageHeader
+        title="The Standings"
+        size="6xLarge"
+        subtitle={data?.day ? <Text as="span" size="small" mono tone="muted">As of {formatLongDay(data.day)}</Text> : undefined}
+      />
+      {isPending && <Text tone="muted">Loading…</Text>}
+      {error && <EmptyState title="Couldn’t load standings" />}
+      {data && rows.length === 0 && <EmptyState title="No standings yet" description="The server saves them after its first sync." />}
       {rows.length > 0 && (
-        <>
-          <div className="conf-grid">
+        <Stack gap="2xLarge">
+          <Grid minColumnWidth="42.5rem" gap="4xLarge">
             <ConfTable name="East" rows={rows.filter((r) => r.conf === 'East')} mine={teams} />
             <ConfTable name="West" rows={rows.filter((r) => r.conf === 'West')} mine={teams} />
-          </div>
-          <Text className="foot">
-            Heavy rule: playoff line after 6th. Dashed rule: play-in after 10th. <span className="mine-dot" aria-hidden="true" /> teams you follow.
-            {data?.day && ` As of ${formatLongDay(data.day)}.`}
+          </Grid>
+          <Text size="small" tone="muted">
+            Heavy rule: playoff line after 6th. Dashed rule: play-in after 10th. <MineDot /> teams you follow.
           </Text>
-        </>
+        </Stack>
       )}
-    </>
+    </Stack>
   );
 }
