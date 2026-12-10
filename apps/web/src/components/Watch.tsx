@@ -1,3 +1,4 @@
+import { Eyebrow, Text } from '@mozabes/ygg-ui';
 import { resolveWatch, type Broadcast, type Game } from '@ygg-nba/shared';
 import { usePrefs } from '../lib/prefs';
 
@@ -18,32 +19,39 @@ export function listing(game: Game): { national: string; local: string } {
   return { national, local };
 }
 
-/** "Watch on" block for feature cards and the game page. */
+function Block({ label, main, lit, note }: { label: string; main: string; lit: boolean; note?: string }) {
+  return (
+    <div className="watch">
+      <Eyebrow marker={false} className="kicker muted">{label}</Eyebrow>
+      <Text as="div" size="inherit" className={`watch-main ${lit ? 'accent' : 'muted'}`}>{main}</Text>
+      {note && <Text as="div" size="inherit" className="watch-note">{note}</Text>}
+    </div>
+  );
+}
+
+/** "Watch on" block for feature cards and the game page. Nothing once a game is over. */
 export function WatchBlock({ game }: { game: Game }) {
   const w = useWatch(game);
   if (game.state === 'post') return null;
   const l = listing(game);
   if (!w.configured || game.broadcasts.length === 0) {
     return (
-      <div className="watch">
-        <div className="kicker muted">{l.national ? 'National TV' : 'On TV'}</div>
-        <div className={`watch-main ${game.broadcasts.length ? 'accent' : 'muted'}`}>{l.national || (l.local ? 'Local broadcasts' : 'Not posted yet')}</div>
-        <div className="watch-note">
-          {l.local || (game.broadcasts.length === 0 && 'Broadcasters are usually posted the day before or the day of the game.')}
-        </div>
-      </div>
+      <Block
+        label={l.national ? 'National TV' : 'On TV'}
+        main={l.national || (l.local ? 'Local broadcasts' : 'Not posted yet')}
+        lit={game.broadcasts.length > 0}
+        note={l.local || (game.broadcasts.length === 0 ? 'Broadcasters are usually posted the day before or the day of the game.' : undefined)}
+      />
     );
   }
-  const main = w.options.map((o) => o.label).join(' · ');
+  const note = [w.note, w.elsewhere.length > 0 ? `Also on ${w.elsewhere.join(', ')}.` : ''].filter(Boolean).join(' ');
   return (
-    <div className="watch">
-      <div className="kicker muted">{w.status === 'maybe' ? 'Probably on' : 'Watch on'}</div>
-      <div className={`watch-main ${w.status === 'none' ? 'muted' : 'accent'}`}>{main || 'Not on your services'}</div>
-      <div className="watch-note">
-        {w.note}
-        {w.elsewhere.length > 0 && ` Also on ${w.elsewhere.join(', ')}.`}
-      </div>
-    </div>
+    <Block
+      label={w.status === 'maybe' ? 'Probably on' : 'Watch on'}
+      main={w.options.map((o) => o.label).join(' · ') || 'Not on your services'}
+      lit={w.status !== 'none'}
+      note={note || undefined}
+    />
   );
 }
 
@@ -53,12 +61,12 @@ export function WatchInline({ game }: { game: Game }) {
   if (game.state === 'post') return null;
   const l = listing(game);
   const raw = [l.national, l.local].filter(Boolean).join(' / ');
-  if (!raw) return <span className="muted">Not posted yet</span>;
+  if (!raw) return <Text as="span" size="inherit" className="muted">Not posted yet</Text>;
   const answer = w.configured && w.options.length > 0 ? w.options.map((o) => o.label).join(' · ') : null;
   return (
     <span className="watch-inline">
-      {answer ? <span className="accent">{answer}</span> : l.national ? <span className="accent">{l.national}</span> : null}
-      <span className="muted">{answer ? raw : l.local}</span>
+      {answer ? <Text as="span" size="inherit" className="accent">{answer}</Text> : l.national ? <Text as="span" size="inherit" className="accent">{l.national}</Text> : null}
+      <Text as="span" size="inherit" className="muted">{answer ? raw : l.local}</Text>
     </span>
   );
 }

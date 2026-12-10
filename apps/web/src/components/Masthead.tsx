@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink } from 'react-router';
+import { NavLink } from 'react-router';
+import { Button, Link, MoonIcon, Stack, SunIcon, Text } from '@mozabes/ygg-ui';
 import { easternDay, seasonFor, seasonLabel } from '@ygg-nba/shared';
 import { applyTheme, isDark } from '../lib/theme';
 import { formatLongDay } from '../lib/format';
@@ -12,36 +13,29 @@ function ThemeButton() {
     return () => window.removeEventListener('ygg-nba:theme', on);
   }, []);
   return (
-    <button type="button" className="icon-btn" onClick={() => applyTheme(dark ? 'light' : 'dark')} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}>
-      {dark ? (
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-        </svg>
-      ) : (
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
-        </svg>
-      )}
-    </button>
+    <Button className="icon-btn" onClick={() => applyTheme(dark ? 'light' : 'dark')} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}>
+      {dark ? <SunIcon /> : <MoonIcon />}
+    </Button>
   );
 }
 
+/* ygg-ui gap: Navbar puts the links beside the brand; the paper has a title row, a heavy rule
+   inside the column, then the section links on their own row. */
 export function Masthead() {
   const today = easternDay();
   return (
     <header className="mast">
-      <div className="mast-top">
-        <Link to="/" className="disp mast-title">
-          YGG <span className="accent">NBA</span>
+      <Stack direction="row" justify="between" align="center" wrap className="mast-top">
+        <Link href="/" className="disp mast-title">
+          YGG <Text as="span" size="inherit" className="accent">NBA</Text>
         </Link>
-        <div className="mast-right">
-          <span className="mono">
+        <Stack direction="row" align="center" className="mast-right">
+          <Text as="span" size="inherit" className="mono">
             {formatLongDay(today)} · {seasonLabel(seasonFor(today))}
-          </span>
+          </Text>
           <ThemeButton />
-        </div>
-      </div>
+        </Stack>
+      </Stack>
       <nav className="nav" aria-label="Main">
         <NavLink to="/" end>Tonight</NavLink>
         <NavLink to="/standings">Standings</NavLink>

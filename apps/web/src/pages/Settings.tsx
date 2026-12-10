@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Checkbox, Select } from '@mozabes/ygg-ui';
+import { Button, Checkbox, Heading, Select, Text } from '@mozabes/ygg-ui';
 import { TeamList } from '../components/TeamList';
 import { MARKETS, SERVICES } from '@ygg-nba/shared';
 import { setPrefs, toggleService, usePrefs } from '../lib/prefs';
@@ -17,16 +17,16 @@ export function Settings() {
 
   return (
     <>
-      <h1 className="disp h1">Settings</h1>
-      <p className="muted lede">Saved in this browser only. No account needed.</p>
+      <Heading level={1} className="disp h1">Settings</Heading>
+      <Text className="muted lede">Saved in this browser only. No account needed.</Text>
       <div className="settings">
         <section>
-          <h2 className="disp h2">Teams you follow</h2>
+          <Heading level={2} className="disp h2">Teams you follow</Heading>
           <TeamList />
         </section>
 
         <section>
-          <h2 className="disp h2">Where you watch from</h2>
+          <Heading level={2} className="disp h2">Where you watch from</Heading>
           <div className="narrow">
           <Select
             label="TV market"
@@ -43,7 +43,7 @@ export function Settings() {
         </section>
 
         <section>
-          <h2 className="disp h2">What you have</h2>
+          <Heading level={2} className="disp h2">What you have</Heading>
           <div className="services">
             {SERVICES.map((s) => (
               <Checkbox key={s.id} label={s.label} helpText={s.help} checked={prefs.services.includes(s.id)} onChange={() => toggleService(s.id)} />
@@ -52,12 +52,11 @@ export function Settings() {
         </section>
 
         <section>
-          <h2 className="disp h2">Theme</h2>
+          <Heading level={2} className="disp h2">Theme</Heading>
           <div className="btn-row" role="group" aria-label="Theme">
             {THEMES.map((o) => (
-              <button
+              <Button
                 key={o.value}
-                type="button"
                 className="btn"
                 aria-pressed={theme === o.value}
                 onClick={() => {
@@ -66,7 +65,7 @@ export function Settings() {
                 }}
               >
                 {o.label}
-              </button>
+              </Button>
             ))}
           </div>
         </section>

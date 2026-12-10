@@ -1,4 +1,7 @@
-import { Link, useParams } from 'react-router';
+import { Heading, Link, Text } from '@mozabes/ygg-ui';
+// ygg-ui gap: Button with href forwards only aria-label, so it can't carry aria-current; the
+// day links are Links styled as buttons (.btn) instead.
+import { useParams } from 'react-router';
 import { addDays, easternDay, isDay, type Game } from '@ygg-nba/shared';
 import { GameFeature, GameRow } from '../components/Games';
 import { useDay } from '../lib/api';
@@ -10,8 +13,8 @@ function Neighbor({ day, title, games, pending }: { day: string; title: string; 
   return (
     <section className="neighbor">
       <div className="neighbor-head">
-        <h2 className="disp h2">{title}</h2>
-        <Link to={day === easternDay() ? '/' : `/day/${day}`} className="mono muted" style={{ fontSize: 13 }}>
+        <Heading level={2} className="disp h2">{title}</Heading>
+        <Link href={day === easternDay() ? '/' : `/day/${day}`} className="mono muted" style={{ fontSize: 13 }}>
           {formatWeekday(day)} {formatShortDay(day)} →
         </Link>
       </div>
@@ -20,7 +23,7 @@ function Neighbor({ day, title, games, pending }: { day: string; title: string; 
           <GameRow key={g.id} game={g} compact />
         ))}
       </div>
-      {!pending && games.length === 0 && <p className="empty">No games.</p>}
+      {!pending && games.length === 0 && <Text className="empty">No games.</Text>}
     </section>
   );
 }
@@ -46,29 +49,29 @@ export function Day() {
   return (
     <>
       <div className="daybar">
-        <h1 className={`disp h1 ${quiet ? 'accent' : ''}`}>{quiet ? `No games ${isToday ? 'tonight' : formatLongDay(day)}` : dayTitle(day)}</h1>
+        <Heading level={1} className={`disp h1 ${quiet ? 'accent' : ''}`}>{quiet ? `No games ${isToday ? 'tonight' : formatLongDay(day)}` : dayTitle(day)}</Heading>
         <nav className="btn-row" aria-label="Days">
           {[prev, day, next].map((d) => (
-            <Link key={d} to={d === today ? '/' : `/day/${d}`} className="btn mono" aria-current={d === day ? 'page' : undefined}>
+            <Link key={d} href={d === today ? '/' : `/day/${d}`} className="btn mono" aria-current={d === day ? 'page' : undefined}>
               {formatWeekday(d)} {formatShortDay(d)}
             </Link>
           ))}
         </nav>
       </div>
-      <p className="mono muted lede" style={{ marginTop: 20 }}>
+      <Text className="mono muted lede" style={{ marginTop: 20 }}>
         {main.isPending ? 'Loading…' : quiet ? (isToday ? formatLongDay(day) : 'Off night') : `${games.length} game${games.length === 1 ? '' : 's'}`}
         {mine.length > 0 && ` · ${mine.length} with your teams`} · times in {zoneName()}
-      </p>
-      {main.error && <p className="empty">Couldn’t load games: {String(main.error.message)}</p>}
+      </Text>
+      {main.error && <Text className="empty">Couldn’t load games: {String(main.error.message)}</Text>}
       {allQuiet && main.data?.nextDay && (
-        <p className="foot">
-          Next games: <Link to={`/day/${main.data.nextDay}`}>{formatLongDay(main.data.nextDay)}</Link>
-        </p>
+        <Text className="foot">
+          Next games: <Link href={`/day/${main.data.nextDay}`}>{formatLongDay(main.data.nextDay)}</Link>
+        </Text>
       )}
 
       {mine.length > 0 && (
         <section>
-          <h2 className="disp h2">Your teams</h2>
+          <Heading level={2} className="disp h2">Your teams</Heading>
           <div className="features">
             {mine.map((g) => (
               <GameFeature key={g.id} game={g} mine={prefs.teams} />
@@ -79,7 +82,7 @@ export function Day() {
 
       {rest.length > 0 && (
         <section className={mine.length > 0 ? 'section' : ''}>
-          <h2 className="disp h2">{mine.length > 0 ? 'Around the league' : 'All games'}</h2>
+          <Heading level={2} className="disp h2">{mine.length > 0 ? 'Around the league' : 'All games'}</Heading>
           <div className="rows">
             {rest.map((g) => (
               <GameRow key={g.id} game={g} />
@@ -97,9 +100,9 @@ export function Day() {
       )}
 
       {games.length > 0 && prefs.teams.length === 0 && (
-        <p className="foot" style={{ marginTop: 40 }}>
-          Want your teams on top? Follow them in <Link to="/settings">Settings</Link>.
-        </p>
+        <Text className="foot" style={{ marginTop: 40 }}>
+          Want your teams on top? Follow them in <Link href="/settings">Settings</Link>.
+        </Text>
       )}
     </>
   );

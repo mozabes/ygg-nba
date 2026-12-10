@@ -1,4 +1,5 @@
-import { Link, useNavigate, useParams } from 'react-router';
+import { Heading, Link, SimpleTable, Text } from '@mozabes/ygg-ui';
+import { useNavigate, useParams } from 'react-router';
 import { seasonLabel, team as findTeam } from '@ygg-nba/shared';
 import { GameFeature } from '../components/Games';
 import { useStandings, useTeamGames } from '../lib/api';
@@ -14,7 +15,7 @@ export function Team() {
   const { data, isPending } = useTeamGames(abbr);
   const standings = useStandings().data;
   const { teams } = usePrefs();
-  if (!t) return <p className="empty">No such team.</p>;
+  if (!t) return <Text className="empty">No such team.</Text>;
 
   const games = data?.games ?? [];
   const played = games.filter((g) => g.state === 'post' && g.homeScore !== null).reverse();
@@ -27,17 +28,17 @@ export function Team() {
     <>
       <div className="team-head">
         <Logo abbr={t.abbr} size={112} />
-        <h1 className="disp h1">{t.city} {t.name}</h1>
+        <Heading level={1} className="disp h1">{t.city} {t.name}</Heading>
         <FollowButton abbr={t.abbr} name={t.name} />
       </div>
-      <p className="mono muted lede" style={{ marginTop: 24 }}>
+      <Text className="mono muted lede" style={{ marginTop: 24 }}>
         {s ? `${s.wins}–${s.losses} · ${s.seed}${['th', 'st', 'nd', 'rd'][s.seed] ?? 'th'} in the ${t.conf} · ${s.streak}` : t.conf}
         {data && ` · ${seasonLabel(data.season)}`}
-      </p>
+      </Text>
 
       {next && (
         <section>
-          <h2 className="disp h2">{live ? 'Live now' : 'Next up'}</h2>
+          <Heading level={2} className="disp h2">{live ? 'Live now' : 'Next up'}</Heading>
           <div className="features">
             <GameFeature game={next} mine={teams} />
           </div>
@@ -45,12 +46,12 @@ export function Team() {
       )}
 
       <section className="section">
-        <h2 className="disp h2">Game log</h2>
-        {isPending && <p className="empty">Loading…</p>}
-        {!isPending && played.length === 0 && <p className="empty">No finished games stored yet.</p>}
+        <Heading level={2} className="disp h2">Game log</Heading>
+        {isPending && <Text className="empty">Loading…</Text>}
+        {!isPending && played.length === 0 && <Text className="empty">No finished games stored yet.</Text>}
         {played.length > 0 && (
           <div className="scroll">
-            <table className="table">
+            <SimpleTable bordered={false} className="table">
               <thead>
                 <tr>
                   <th>Date</th>
@@ -70,7 +71,7 @@ export function Team() {
                     // The whole row opens the box score; the date is the real link for keyboard users.
                     <tr key={g.id} className="clickable" onClick={() => navigate(`/games/${g.id}`)}>
                       <td>
-                        <Link to={`/games/${g.id}`} className="muted" style={{ textDecoration: 'none' }}>{formatShortDay(g.day)}</Link>
+                        <Link href={`/games/${g.id}`} className="muted" style={{ textDecoration: 'none' }}>{formatShortDay(g.day)}</Link>
                       </td>
                       <td className="team">
                         <span className="opp">
@@ -86,17 +87,17 @@ export function Team() {
                   );
                 })}
               </tbody>
-            </table>
+            </SimpleTable>
           </div>
         )}
       </section>
 
       {upcoming.length > 1 && (
         <section className="section thin">
-          <h2 className="disp h2">Coming up</h2>
+          <Heading level={2} className="disp h2">Coming up</Heading>
           <div className="rows">
             {upcoming.slice(next === upcoming[0] ? 1 : 0, 11).map((g) => (
-              <Link key={g.id} to={`/games/${g.id}`} className="row">
+              <Link key={g.id} href={`/games/${g.id}`} className="row">
                 <span className="mono muted">{formatShortDay(g.day)}</span>
                 <span className="row-match">
                   <span className="row-team">

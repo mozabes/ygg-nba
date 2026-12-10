@@ -1,55 +1,121 @@
-/* ygg-nba's look: a newspaper sports section. Anton headlines, IBM Plex for body and tabular
-   numbers, heavy rules, one red. Dark ("night edition") is the default; light is newsprint.
-   Every colour is chosen here; app.css only lays things out. Loaded after @mozabes/ygg-ui/styles. */
-
-:root.ygg-theme-dark {
-  color-scheme: dark;
-  --nba-bg: #0f0f0e;
-  --nba-ink: #edebe6;
-  --nba-muted: #a3a19c;
-  --nba-faint: #8c8a86;
-  --nba-rule: #262624;
-  --nba-rule-strong: #3a3a37;
-  --nba-tint: #1a1a19;
-  --nba-accent: #ff5a4a;
-  --nba-accent-ink: #0f0f0e;
-}
-
-:root.ygg-theme-light {
-  color-scheme: light;
-  --nba-bg: #ffffff;
-  --nba-ink: #111111;
-  --nba-muted: #555555;
-  --nba-faint: #6a6a6a;
-  --nba-rule: #e2e2e2;
-  --nba-rule-strong: #c9c9c9;
-  --nba-tint: #f6f6f6;
-  --nba-accent: #c41e16;
-  --nba-accent-ink: #ffffff;
-}
+/* ygg-nba's ygg-ui theme: a newspaper sports section. Anton headlines, IBM Plex for body and
+   tabular numbers, square corners, one red. Dark ("night edition") is the default; light is
+   newsprint. This file only overrides --ygg-* tokens (the one-stylesheet theming ygg-ui expects);
+   every colour on the site comes from here. Loaded after @mozabes/ygg-ui/styles. */
 
 :root {
-  --nba-font-display: 'Anton', 'Impact', sans-serif;
-  --nba-font-body: 'IBM Plex Sans', system-ui, sans-serif;
-  --nba-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --ygg-font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --ygg-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --ygg-font-display: 'Anton', 'Impact', sans-serif;
 
-  /* ygg-ui roles, so its controls sit in the page */
-  --ygg-body-background-color: var(--nba-bg);
-  --ygg-body-color: var(--nba-ink);
-  --ygg-text-strong: var(--nba-ink);
-  --ygg-text-muted: var(--nba-muted);
-  --ygg-text-faint: var(--nba-faint);
-  --ygg-text-accent: var(--nba-accent);
-  --ygg-surface-base-color: var(--nba-bg);
-  --ygg-surface-raised-color: var(--nba-tint);
-  --ygg-surface-border-soft-color: var(--nba-rule);
-  --ygg-panel-background-color: var(--nba-bg);
-  --ygg-color-primary-500: var(--nba-accent);
-  --ygg-color-primary-600: var(--nba-accent);
-  --ygg-font-family: var(--nba-font-body);
+  /* square, printed */
+  --ygg-border-radius-small: 0;
+  --ygg-border-radius-medium: 0;
+  --ygg-border-radius-large: 0;
+  --ygg-input-border-radius-small: 0;
+  --ygg-input-border-radius-medium: 0;
+  --ygg-input-border-radius-large: 0;
+  --ygg-button-border-radius: 0;
+  --ygg-card-border-radius: 0;
+  --ygg-card-shadow: none;
+  --ygg-button-font-weight: var(--ygg-font-weight-semibold);
+  --ygg-container-max: 77.5rem; /* Container size="custom": the paper's column */
+  --ygg-row-padding: 1.125rem 0.75rem; /* game rows: generous, not airy (see CLAUDE.md design rules) */
 }
 
-/* team logos: show the version made for this background */
-.logo-dark { display: none; }
-:root.ygg-theme-dark .logo-light { display: none; }
-:root.ygg-theme-dark .logo-dark { display: block; }
+
+/* Night edition: the default, also when no theme class is set. */
+:root,
+:root.ygg-theme-dark {
+  color-scheme: dark;
+  --ygg-body-background-color: #0f0f0e;
+  --ygg-body-color: #edebe6;
+  --ygg-text-strong: #edebe6;
+  --ygg-text-muted: #a3a19c;
+  --ygg-text-faint: #8c8a86;
+  --ygg-text-accent: #ff5a4a;
+  --ygg-surface-base-color: #0f0f0e;
+  --ygg-surface-raised-color: #1a1a19;
+  --ygg-surface-raised-color-hover: #242422;
+  --ygg-surface-border-soft-color: #262624;
+  --ygg-panel-background-color: #0f0f0e;
+  --ygg-panel-border-color: #3a3a37;
+  --ygg-card-border-color: #3a3a37;
+  --ygg-input-border-color: #3a3a37;
+
+  --ygg-color-primary-50: color-mix(in oklch, #ff5a4a 8%, white);
+  --ygg-color-primary-100: color-mix(in oklch, #ff5a4a 16%, white);
+  --ygg-color-primary-200: color-mix(in oklch, #ff5a4a 32%, white);
+  --ygg-color-primary-300: color-mix(in oklch, #ff5a4a 52%, white);
+  --ygg-color-primary-400: color-mix(in oklch, #ff5a4a 76%, white);
+  --ygg-color-primary-500: #ff5a4a;
+  --ygg-color-primary-600: color-mix(in oklch, #ff5a4a 84%, black);
+  --ygg-color-primary-700: color-mix(in oklch, #ff5a4a 66%, black);
+  --ygg-color-primary-800: color-mix(in oklch, #ff5a4a 50%, black);
+  --ygg-color-primary-900: color-mix(in oklch, #ff5a4a 34%, black);
+  --ygg-color-primary-950: color-mix(in oklch, #ff5a4a 22%, black);
+  /* filled things (current day, checked boxes, following) are the red itself, ink on top */
+  --ygg-fill-primary: #ff5a4a;
+  --ygg-fill-primary-hover: color-mix(in oklch, #ff5a4a 88%, white);
+  --ygg-fill-primary-active: color-mix(in oklch, #ff5a4a 88%, black);
+  --ygg-fill-primary-label: #0f0f0e;
+}
+
+/* Newsprint: chosen, or the device prefers light while the theme is "auto". */
+:root.ygg-theme-light {
+  color-scheme: light;
+  --ygg-body-background-color: #ffffff;
+  --ygg-body-color: #111111;
+  --ygg-text-strong: #111111;
+  --ygg-text-muted: #555555;
+  --ygg-text-faint: #6a6a6a;
+  --ygg-text-accent: #c41e16;
+  --ygg-surface-base-color: #ffffff;
+  --ygg-surface-raised-color: #f6f6f6;
+  --ygg-surface-raised-color-hover: #ececec;
+  --ygg-surface-border-soft-color: #e2e2e2;
+  --ygg-panel-background-color: #ffffff;
+  --ygg-panel-border-color: #c9c9c9;
+  --ygg-card-border-color: #c9c9c9;
+  --ygg-input-border-color: #c9c9c9;
+
+  --ygg-color-primary-50: color-mix(in oklch, #c41e16 8%, white);
+  --ygg-color-primary-100: color-mix(in oklch, #c41e16 16%, white);
+  --ygg-color-primary-200: color-mix(in oklch, #c41e16 32%, white);
+  --ygg-color-primary-300: color-mix(in oklch, #c41e16 52%, white);
+  --ygg-color-primary-400: color-mix(in oklch, #c41e16 76%, white);
+  --ygg-color-primary-500: #c41e16;
+  --ygg-color-primary-600: color-mix(in oklch, #c41e16 84%, black);
+  --ygg-color-primary-700: color-mix(in oklch, #c41e16 66%, black);
+  --ygg-color-primary-800: color-mix(in oklch, #c41e16 50%, black);
+  --ygg-color-primary-900: color-mix(in oklch, #c41e16 34%, black);
+  --ygg-color-primary-950: color-mix(in oklch, #c41e16 22%, black);
+  --ygg-fill-primary: #c41e16;
+  --ygg-fill-primary-hover: color-mix(in oklch, #c41e16 88%, black);
+  --ygg-fill-primary-active: color-mix(in oklch, #c41e16 76%, black);
+  --ygg-fill-primary-label: #ffffff;
+}
+@media (prefers-color-scheme: light) {
+  :root:where(:not([class*='ygg-theme-'])) {
+    color-scheme: light;
+    --ygg-body-background-color: #ffffff;
+    --ygg-body-color: #111111;
+    --ygg-text-strong: #111111;
+    --ygg-text-muted: #555555;
+    --ygg-text-faint: #6a6a6a;
+    --ygg-text-accent: #c41e16;
+    --ygg-surface-base-color: #ffffff;
+    --ygg-surface-raised-color: #f6f6f6;
+    --ygg-surface-raised-color-hover: #ececec;
+    --ygg-surface-border-soft-color: #e2e2e2;
+    --ygg-panel-background-color: #ffffff;
+    --ygg-panel-border-color: #c9c9c9;
+    --ygg-card-border-color: #c9c9c9;
+    --ygg-input-border-color: #c9c9c9;
+    --ygg-color-primary-500: #c41e16;
+    --ygg-fill-primary: #c41e16;
+    --ygg-fill-primary-hover: color-mix(in oklch, #c41e16 88%, black);
+    --ygg-fill-primary-active: color-mix(in oklch, #c41e16 76%, black);
+    --ygg-fill-primary-label: #ffffff;
+  }
+}

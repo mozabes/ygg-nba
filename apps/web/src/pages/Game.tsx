@@ -1,4 +1,5 @@
-import { Link, useParams } from 'react-router';
+import { AspectRatio, Button, Heading, Link, SimpleTable, Text } from '@mozabes/ygg-ui';
+import { useParams } from 'react-router';
 import { BOX_STATS, classify, serviceLabel, type Broadcast, type TeamBox } from '@ygg-nba/shared';
 import { Logo } from '../components/Logo';
 import { WatchBlock } from '../components/Watch';
@@ -17,12 +18,12 @@ function PlayerTable({ box }: { box: TeamBox }) {
   const cells = (stats: string[]) => idx.map((i, k) => <td key={COLS[k]}>{i >= 0 ? (stats[i] ?? '') : ''}</td>);
   return (
     <>
-      <h3 className="box-team disp" style={{ fontSize: 24 }}>
+      <Heading level={3} className="box-team disp" style={{ fontSize: 24 }}>
         <Logo abbr={box.team} size={40} />
         {teamName(box.team)}
-      </h3>
+      </Heading>
       <div className="scroll">
-        <table className="table players">
+        <SimpleTable bordered={false} className="table players">
           <thead>
             <tr>
               <th className="team">Player</th>
@@ -55,7 +56,7 @@ function PlayerTable({ box }: { box: TeamBox }) {
               </tr>
             )}
           </tbody>
-        </table>
+        </SimpleTable>
       </div>
     </>
   );
@@ -79,8 +80,8 @@ function leader(key: string, a?: string, b?: string): 'a' | 'b' | null {
 export function Game() {
   const id = useParams().id ?? '';
   const { data: g, isPending, error } = useGame(id);
-  if (isPending) return <p className="empty">Loading…</p>;
-  if (error || !g) return <p className="empty">Game not found.</p>;
+  if (isPending) return <Text className="empty">Loading…</Text>;
+  if (error || !g) return <Text className="empty">Game not found.</Text>;
 
   const win = winner(g);
   const periods = Math.max(4, g.homeLines.length, g.awayLines.length);
@@ -91,7 +92,7 @@ export function Game() {
   const side = (abbr: string, score: number | null, rec: string | null, cls: string) => (
     <div className={`side ${cls}`}>
       <Logo abbr={abbr} size={96} />
-      <Link to={`/teams/${abbr}`} className="kicker" style={{ textDecoration: 'none' }}>{teamName(abbr)}</Link>
+      <Link href={`/teams/${abbr}`} className="kicker" style={{ textDecoration: 'none' }}>{teamName(abbr)}</Link>
       <span className={`disp big ${win && win !== abbr ? 'loser' : ''}`}>{score ?? abbr}</span>
       <span className="mono muted" style={{ fontSize: 13 }}>{rec ?? ''}</span>
     </div>
@@ -99,10 +100,10 @@ export function Game() {
 
   return (
     <>
-      <p className="mono muted meta">
+      <Text className="mono muted meta">
         {formatLongDay(g.day)} · {tipTime(g.start)}
         {g.venue && ` · ${g.venue}`}
-      </p>
+      </Text>
       <div className="score-head">
         {side(g.away, g.awayScore, g.awayRecord, 'away')}
         <div className="mid">
@@ -120,8 +121,8 @@ export function Game() {
 
       {g.highlights.length > 0 && (
         <section className="section">
-          <h2 className="disp h2">Highlights</h2>
-          <div className="video">
+          <Heading level={2} className="disp h2">Highlights</Heading>
+          <AspectRatio className="video">
             <iframe
               src={`https://www.youtube-nocookie.com/embed/${g.highlights[0]!.videoId}`}
               title={g.highlights[0]!.title}
@@ -130,12 +131,12 @@ export function Game() {
               loading="lazy"
               referrerPolicy="strict-origin-when-cross-origin"
             />
-          </div>
+          </AspectRatio>
           <div className="btn-row video-links">
             {g.highlights.map((h) => (
-              <a key={h.videoId} className="btn" href={`https://www.youtube.com/watch?v=${h.videoId}`} target="_blank" rel="noreferrer">
+              <Button key={h.videoId} className="btn" href={`https://www.youtube.com/watch?v=${h.videoId}`} target="_blank" rel="noreferrer">
                 {h.kind === 'extended' ? 'Extended highlights' : 'Full game highlights'} on YouTube ↗
-              </a>
+              </Button>
             ))}
           </div>
         </section>
@@ -143,9 +144,9 @@ export function Game() {
 
       {g.state !== 'pre' && (
         <section className="section">
-          <h2 className="disp h2">Line score</h2>
+          <Heading level={2} className="disp h2">Line score</Heading>
           <div className="scroll">
-            <table className="table">
+            <SimpleTable bordered={false} className="table">
               <thead>
                 <tr>
                   <th className="team">Team</th>
@@ -162,14 +163,14 @@ export function Game() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </SimpleTable>
           </div>
         </section>
       )}
 
       {away && home && (away.players.length > 0 || home.players.length > 0) && (
         <section className="section">
-          <h2 className="disp h2">Box score{g.state === 'in' ? ' · live' : ''}</h2>
+          <Heading level={2} className="disp h2">Box score{g.state === 'in' ? ' · live' : ''}</Heading>
           <PlayerTable box={away} />
           <PlayerTable box={home} />
         </section>
@@ -177,9 +178,9 @@ export function Game() {
 
       {away && home && (
         <section className="section">
-          <h2 className="disp h2">Team stats</h2>
+          <Heading level={2} className="disp h2">Team stats</Heading>
           <div className="scroll">
-            <table className="table compare">
+            <SimpleTable bordered={false} className="table compare">
               <thead>
                 <tr>
                   <th className="team">
@@ -209,15 +210,15 @@ export function Game() {
                   );
                 })}
               </tbody>
-            </table>
+            </SimpleTable>
           </div>
         </section>
       )}
 
       <section className="section thin">
-        <h2 className="disp h2">Broadcasts</h2>
+        <Heading level={2} className="disp h2">Broadcasts</Heading>
         {g.broadcasts.length === 0 ? (
-          <p className="empty">None listed{g.state === 'pre' ? ' yet' : ''}.</p>
+          <Text className="empty">None listed{g.state === 'pre' ? ' yet' : ''}.</Text>
         ) : (
           <div className="casts">
             {SCOPES.map(({ scope, label }) => {

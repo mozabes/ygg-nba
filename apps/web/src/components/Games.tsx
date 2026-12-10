@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Card, Link, Text } from '@mozabes/ygg-ui';
 import type { Game } from '@ygg-nba/shared';
 import { shortName, statusText, winner } from '../lib/format';
 import { Logo } from './Logo';
@@ -16,17 +16,19 @@ export function GameFeature({ game: g, mine }: { game: Game; mine: string[] }) {
     return (
       <>
         <Logo abbr={abbr} size={56} />
-        <span className={`disp ${dim ? 'loser' : ''}`}>
+        <Text as="span" size="inherit" className={`disp ${dim ? 'loser' : ''}`}>
           {side === 'home' && <span className="loser">@ </span>}
           {abbr}
           {mine.includes(abbr) && <span className="accent"> ●</span>}
-        </span>
-        <span className={`mono ${score === null ? 'muted' : `disp score ${dim ? 'loser' : ''}`}`}>{score ?? rec ?? ''}</span>
+        </Text>
+        <Text as="span" size="inherit" className={`mono ${score === null ? 'muted' : `disp score ${dim ? 'loser' : ''}`}`}>{score ?? rec ?? ''}</Text>
       </>
     );
   };
   return (
-    <Link to={`/games/${g.id}`} className="feature">
+    <Card href={`/games/${g.id}`} variant="ghost" className="feature">
+      {/* Card puts children in its own body element, so the rows' spacing lives on this wrapper. */}
+      <div className="feature-body">
       <div className="feature-status mono">
         <span className={g.state === 'in' ? 'accent' : ''}>{statusText(g)}</span>
         <span className="muted">{shortName(mine.includes(g.away) ? g.away : g.home)}</span>
@@ -36,7 +38,8 @@ export function GameFeature({ game: g, mine }: { game: Game; mine: string[] }) {
         {line('home')}
       </div>
       <WatchBlock game={g} />
-    </Link>
+      </div>
+    </Card>
   );
 }
 
@@ -50,7 +53,7 @@ export function GameRow({ game: g, label, compact = false }: { game: Game; label
     </span>
   );
   return (
-    <Link to={`/games/${g.id}`} className={`row ${compact ? 'compact' : ''}`}>
+    <Link href={`/games/${g.id}`} className={`row ${compact ? 'compact' : ''}`}>
       <span className={`mono ${g.state === 'in' ? 'accent' : 'muted'}`}>{label ?? statusText(g)}</span>
       <span className="row-match">
         {team(g.away, g.awayScore)} <span className="muted">at</span> {team(g.home, g.homeScore)}

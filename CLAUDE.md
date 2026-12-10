@@ -71,5 +71,11 @@ apps/web          React 19 + Vite + react-router 7 + TanStack Query + ygg-ui. Th
   joined or segmented. A first visit with no settings shows every game with its real broadcast
   listings; settings only personalize. Tonight also shows last night's results and tomorrow's
   slate (other days don't); an off night says so in the red heading and never jumps ahead.
+- **ygg-ui:** every control, link, heading, text run, table and card is a ygg-ui component
+  (`npx --no-install ygg-ui docs <Name>`; `npx --no-install ygg-ui check` must stay clean).
+  The look is the sports section, unchanged: `styles/theme.css` sets ygg-ui tokens (colours,
+  fonts, square corners), and `styles/app.css` keeps the paper's layout as classes on the
+  components' roots. Rules there marked "ygg-ui gap" are overrides ygg-ui can't avoid yet;
+  fix the gap in ygg-ui and delete the rule. Don't trade the paper's look for ygg-ui defaults.
 - **Logos:** `apps/web/public/logos/<ABBR>.webp` and `<ABBR>-dark.webp` (192px, from ESPN's logo
   CDN, team trademarks). Use `<Logo abbr size>`; theme.css shows the right version per theme.

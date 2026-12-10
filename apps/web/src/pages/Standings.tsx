@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Heading, Link, SimpleTable, Text } from '@mozabes/ygg-ui';
 import type { Standing } from '@ygg-nba/shared';
 import { useStandings } from '../lib/api';
 import { formatLongDay } from '../lib/format';
@@ -10,8 +10,8 @@ const pct = (s: Standing) => (s.wins + s.losses === 0 ? '.000' : (s.wins / (s.wi
 
 function ConfTable({ name, rows, mine }: { name: string; rows: Standing[]; mine: string[] }) {
   return (
-    <section className="scroll">
-      <table className="table">
+    <section>
+      <SimpleTable bordered={false} className="table">
         <thead>
           <tr>
             <th aria-label="Seed" />
@@ -34,7 +34,7 @@ function ConfTable({ name, rows, mine }: { name: string; rows: Standing[]; mine:
               <tr key={s.team} className={cls}>
                 <td className="seed">{s.seed}</td>
                 <td className="team">
-                  <Link to={`/teams/${s.team}`}>
+                  <Link href={`/teams/${s.team}`}>
                     <Logo abbr={s.team} size={28} />
                     {t ? t.city : s.team}
                   </Link>
@@ -52,7 +52,7 @@ function ConfTable({ name, rows, mine }: { name: string; rows: Standing[]; mine:
             );
           })}
         </tbody>
-      </table>
+      </SimpleTable>
     </section>
   );
 }
@@ -63,20 +63,20 @@ export function Standings() {
   const rows = data?.rows ?? [];
   return (
     <>
-      <h1 className="disp h1" style={{ marginBottom: 56 }}>The Standings</h1>
-      {isPending && <p className="empty">Loading…</p>}
-      {error && <p className="empty">Couldn’t load standings.</p>}
-      {data && rows.length === 0 && <p className="empty">No standings yet. The server saves them after its first sync.</p>}
+      <Heading level={1} className="disp h1" style={{ marginBottom: 56 }}>The Standings</Heading>
+      {isPending && <Text className="empty">Loading…</Text>}
+      {error && <Text className="empty">Couldn’t load standings.</Text>}
+      {data && rows.length === 0 && <Text className="empty">No standings yet. The server saves them after its first sync.</Text>}
       {rows.length > 0 && (
         <>
           <div className="conf-grid">
             <ConfTable name="East" rows={rows.filter((r) => r.conf === 'East')} mine={teams} />
             <ConfTable name="West" rows={rows.filter((r) => r.conf === 'West')} mine={teams} />
           </div>
-          <p className="foot">
+          <Text className="foot">
             Heavy rule: playoff line after 6th. Dashed rule: play-in after 10th. <span className="accent">●</span> teams you follow.
             {data?.day && ` As of ${formatLongDay(data.day)}.`}
-          </p>
+          </Text>
         </>
       )}
     </>

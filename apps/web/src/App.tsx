@@ -1,5 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { BrowserRouter, Link as RouterLink, Navigate, Route, Routes, useLocation } from 'react-router';
+import { Container, LinkProvider, Link, matchHref, Stack, Text, type LinkComponentProps } from '@mozabes/ygg-ui';
+import type { ReactNode } from 'react';
 import { Masthead } from './components/Masthead';
 import { Day } from './pages/Day';
 import { Game } from './pages/Game';
@@ -9,31 +11,50 @@ import { Team } from './pages/Team';
 
 const queries = new QueryClient({ defaultOptions: { queries: { staleTime: 20_000, retry: 1 } } });
 
+/** ygg-ui renders every internal link (Link, Button href, Card href) through the router. */
+function AppLink({ href, download, ...rest }: LinkComponentProps) {
+  // Downloads are plain anchors (ygg-ui never routes them); react-router's Link has no `download`.
+  if (download) return <a href={href} download={download === true ? '' : download} {...rest} />;
+  return <RouterLink to={href} {...rest} />;
+}
+
+function Routing({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  return (
+    <LinkProvider component={AppLink} isActive={(href, end) => matchHref(pathname, href, end)}>
+      {children}
+    </LinkProvider>
+  );
+}
+
 export function App() {
   return (
     <QueryClientProvider client={queries}>
       <BrowserRouter>
-        <div className="page">
-          <Masthead />
-          <main>
-            <Routes>
-              <Route path="/" element={<Day />} />
-              <Route path="/day/:day" element={<Day />} />
-              <Route path="/standings" element={<Standings />} />
-              <Route path="/teams" element={<Navigate to="/settings" replace />} />
-              <Route path="/teams/:abbr" element={<Team />} />
-              <Route path="/games/:id" element={<Game />} />
-              <Route path="/settings" element={<Settings />} />
-              <Route path="*" element={<p className="empty">Nothing here.</p>} />
-            </Routes>
-          </main>
-          <footer className="site-foot">
-            <span>
-              Made by <a href="https://mikeobrien.io">Mike O’Brien</a>.
-            </span>
-            <span className="muted">Data from ESPN · Highlights from the NBA on YouTube</span>
-          </footer>
-        </div>
+        <Routing>
+          <Container size="custom" className="page">
+            <Masthead />
+            <main>
+              <Routes>
+                <Route path="/" element={<Day />} />
+                <Route path="/day/:day" element={<Day />} />
+                <Route path="/standings" element={<Standings />} />
+                <Route path="/teams" element={<Navigate to="/settings" replace />} />
+                <Route path="/teams/:abbr" element={<Team />} />
+                <Route path="/games/:id" element={<Game />} />
+                <Route path="/settings" element={<Settings />} />
+                <Route path="*" element={<Text className="empty">Nothing here.</Text>} />
+              </Routes>
+            </main>
+            {/* ygg-ui gap: SiteFooter always lays out link columns; this is a rule and one fine-print line. */}
+            <Stack as="footer" direction="row" justify="between" wrap className="site-foot">
+              <Text as="span" size="inherit">
+                Made by <Link href="https://mikeobrien.io">Mike O’Brien</Link>.
+              </Text>
+              <Text as="span" size="inherit" className="muted">Data from ESPN · Highlights from the NBA on YouTube</Text>
+            </Stack>
+          </Container>
+        </Routing>
       </BrowserRouter>
     </QueryClientProvider>
   );

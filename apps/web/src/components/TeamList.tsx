@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Heading, Link, Toggle } from '@mozabes/ygg-ui';
 import { TEAMS, type Conference } from '@ygg-nba/shared';
 import { toggleTeam, usePrefs } from '../lib/prefs';
 import { Logo } from './Logo';
@@ -7,9 +7,9 @@ export function FollowButton({ abbr, name }: { abbr: string; name: string }) {
   const { teams } = usePrefs();
   const on = teams.includes(abbr);
   return (
-    <button type="button" className="follow" aria-pressed={on} aria-label={`${on ? 'Unfollow' : 'Follow'} the ${name}`} onClick={() => toggleTeam(abbr)}>
+    <Toggle pressed={on} onPressedChange={() => toggleTeam(abbr)} className="follow" aria-label={`Follow the ${name}`}>
       {on ? 'Following' : 'Follow'}
-    </button>
+    </Toggle>
   );
 }
 
@@ -20,11 +20,11 @@ export function TeamList() {
     <div className="conf-lists">
       {(['East', 'West'] as const).map((c) => (
         <section key={c}>
-          <h3 className="disp conf-title">{c}</h3>
+          <Heading level={3} className="disp conf-title">{c}</Heading>
           <div className="team-grid">
             {conf(c).map((t) => (
               <div key={t.abbr} className="team-cell">
-                <Link to={`/teams/${t.abbr}`} className="team-name">
+                <Link href={`/teams/${t.abbr}`} className="team-name">
                   <Logo abbr={t.abbr} size={36} />
                   {t.city} {t.name}
                 </Link>
