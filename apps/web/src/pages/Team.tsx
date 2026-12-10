@@ -58,7 +58,6 @@ export function Team() {
                   <th>Result</th>
                   <th>Score</th>
                   <th>Record</th>
-                  <th aria-label="Box score" />
                 </tr>
               </thead>
               <tbody>
@@ -83,7 +82,6 @@ export function Team() {
                       <td className={won ? '' : 'accent'} style={{ fontWeight: 600 }}>{won ? 'W' : 'L'}</td>
                       <td>{us}–{them}</td>
                       <td className="muted">{(home ? g.homeRecord : g.awayRecord) ?? ''}</td>
-                      <td className={g.highlight ? 'accent' : 'muted'}>{g.highlight ? '▶ Highlights' : 'Box'}</td>
                     </tr>
                   );
                 })}
