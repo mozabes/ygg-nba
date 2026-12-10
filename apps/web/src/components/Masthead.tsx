@@ -50,7 +50,7 @@ export function Masthead() {
     >
       <NavItem href="/" end>Tonight</NavItem>
       <NavItem href="/standings">Standings</NavItem>
-      {cup && <NavItem href="/cup">NBA Cup</NavItem>}
+      {cup && <NavItem href="/cup">Cup</NavItem>}
       <NavItem href="/settings">Settings</NavItem>
     </Navbar>
   );
