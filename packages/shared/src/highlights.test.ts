@@ -17,7 +17,14 @@ describe('matchHighlight', () => {
       away: 'POR', home: 'PHI', day: '2027-01-03', kind: 'full',
     });
   });
+  it('forgives small typos in team names', () => {
+    expect(matchHighlight('SUNS at PELCIANS | FULL GAME HIGHLIGHTS | November 23, 2026')).toEqual({
+      away: 'PHX', home: 'NOP', day: '2026-11-23', kind: 'full',
+    });
+  });
   it('ignores clips and recaps', () => {
+    expect(matchHighlight('Wemby & The Spurs Can’t Be Stopped 👀 | 10-Game Win Streak Highlights')).toBeNull();
+    expect(matchHighlight('LeBron James & VJ Edgecombe Put on a Dunk Show With Back-to-Back Highlights 🏆 | December 4, 2026')).toBeNull();
     expect(matchHighlight("NBA's Top 5 Plays of the Night | December 8, 2026")).toBeNull();
     expect(matchHighlight("NBA's Nightly Recap | December 8, 2026")).toBeNull();
     expect(matchHighlight('Wemby is going off! 🔥')).toBeNull();

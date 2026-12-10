@@ -1,6 +1,6 @@
 import { addDays, easternDay } from '@ygg-nba/shared';
 import { gamesOnDay } from './db';
-import { backfillHighlights, syncHighlightFeed } from './highlights';
+import { backfillHighlights, syncRecentHighlights } from './highlights';
 import { syncBoxes, syncDays, syncStandings } from './sync';
 
 const TICK_MS = 30_000;
@@ -41,13 +41,13 @@ async function tick(): Promise<void> {
     // (only with YOUTUBE_API_KEY) catches anything the feed missed.
     if (now.getTime() - lastFeed > FEED_EVERY_MS) {
       lastFeed = now.getTime();
-      const n = await syncHighlightFeed().catch((e: unknown) => (console.error('[highlights]', e instanceof Error ? e.message : e), 0));
-      if (n) console.log(`[highlights] ${n} from the feed`);
+      const n = await syncRecentHighlights().catch((e: unknown) => (console.error('[highlights]', e instanceof Error ? e.message : e), 0));
+      if (n) console.log(`[highlights] ${n} games matched`);
     }
     if (now.getTime() - lastBackfill > BACKFILL_EVERY_MS) {
       lastBackfill = now.getTime();
       const n = await backfillHighlights().catch((e: unknown) => (console.error('[highlights]', e instanceof Error ? e.message : e), 0));
-      if (n) console.log(`[highlights] ${n} from the uploads playlist`);
+      if (n) console.log(`[highlights] ${n} games matched after backfill`);
     }
     if (now.getTime() - lastNear > NEAR_EVERY_MS) {
       await syncDays(easternDay(now), 2);

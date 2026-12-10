@@ -5,6 +5,7 @@
  *   videos), which reaches back through the whole season.
  */
 import { NBA_CHANNEL_ID, NBA_UPLOADS_PLAYLIST } from '@ygg-nba/shared';
+import { block, spend } from './quota';
 
 export interface Upload {
   videoId: string;
@@ -34,8 +35,14 @@ export async function feed(): Promise<Upload[]> {
 export async function uploadsPage(key: string, pageToken?: string): Promise<{ items: Upload[]; next: string | null }> {
   const q = new URLSearchParams({ part: 'snippet', maxResults: '50', playlistId: NBA_UPLOADS_PLAYLIST, key });
   if (pageToken) q.set('pageToken', pageToken);
+  spend(1); // playlistItems.list costs 1 unit per call
   const res = await fetch(`https://www.googleapis.com/youtube/v3/playlistItems?${q}`, { signal: AbortSignal.timeout(20_000) });
-  if (!res.ok) throw new Error(`YouTube API ${res.status}`);
+  if (!res.ok) {
+    const body = await res.text();
+    if (res.status === 403 && /quotaExceeded|dailyLimitExceeded|rateLimitExceeded/.test(body)) block();
+    // Never echo the request URL: it carries the key.
+    throw new Error(`YouTube API ${res.status}: ${/"message":\s*"([^"]+)"/.exec(body)?.[1] ?? 'request failed'}`);
+  }
   const data = (await res.json()) as {
     nextPageToken?: string;
     items?: { snippet?: { title?: string; publishedAt?: string; resourceId?: { videoId?: string } } }[];

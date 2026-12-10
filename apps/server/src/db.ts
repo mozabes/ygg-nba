@@ -52,6 +52,13 @@ db.exec(`
     published TEXT NOT NULL,
     PRIMARY KEY (game_id, kind)
   );
+  -- every NBA channel upload we have seen, matched or not, so the matcher can be improved and
+  -- re-run without spending API quota
+  CREATE TABLE IF NOT EXISTS yt_uploads (
+    video_id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    published TEXT NOT NULL
+  );
   CREATE TABLE IF NOT EXISTS standings (
     day TEXT NOT NULL,
     team TEXT NOT NULL,
@@ -219,3 +226,33 @@ export const highlightsFor = (gameId: string): Highlight[] =>
 export const oldestMissingHighlightDay = (): string | null =>
   ((db.prepare(`SELECT MIN(day) AS d FROM games g WHERE state = 'post' AND season_type <> 1
                 AND NOT EXISTS (SELECT 1 FROM highlights h WHERE h.game_id = g.id AND h.kind = 'full')`).get() as Row)?.d as string | null) ?? null;
+
+/** Stores uploads; returns how many were new. */
+export function saveUploads(list: { videoId: string; title: string; published: string }[]): number {
+  const ins = db.prepare('INSERT OR IGNORE INTO yt_uploads (video_id, title, published) VALUES (?, ?, ?)');
+  let n = 0;
+  db.exec('BEGIN');
+  for (const u of list) n += Number(ins.run(u.videoId, u.title, u.published).changes);
+  db.exec('COMMIT');
+  return n;
+}
+
+export const allUploads = (): { videoId: string; title: string; published: string }[] =>
+  (db.prepare('SELECT video_id, title, published FROM yt_uploads ORDER BY published').all() as Row[]).map((r) => ({
+    videoId: String(r.video_id),
+    title: String(r.title),
+    published: String(r.published),
+  }));
+
+export const oldestUpload = (): string | null =>
+  ((db.prepare('SELECT MIN(published) AS p FROM yt_uploads').get() as Row)?.p as string | null) ?? null;
+
+/** Finished regular-season/playoff games with no full highlights, oldest first. */
+export const gamesMissingHighlights = (): { id: string; day: string; away: string; home: string }[] =>
+  (db.prepare(`SELECT id, day, away, home FROM games g WHERE state = 'post' AND season_type <> 1 AND detail NOT LIKE 'Postponed%'
+               AND NOT EXISTS (SELECT 1 FROM highlights h WHERE h.game_id = g.id AND h.kind = 'full') ORDER BY day`).all() as Row[]).map((r) => ({
+    id: String(r.id), day: String(r.day), away: String(r.away), home: String(r.home),
+  }));
+
+export const countFinishedGames = (): number =>
+  Number((db.prepare(`SELECT COUNT(*) AS n FROM games WHERE state = 'post' AND season_type <> 1 AND detail NOT LIKE 'Postponed%'`).get() as Row).n);

@@ -14,6 +14,7 @@ npm workspaces, run from the repo root.
 npm run dev            # server (:4001, syncs from ESPN) + web (:5194, LAN-reachable)
 npm run sync           # one-off: yesterday through a week out, team boxes, standings
 npm run backfill -- 2026-10-15 [2026-12-08]   # every day in a range, then boxes (slow, polite)
+npm run highlights     # YouTube highlights: sync, backfill, coverage report (highlights:report = no API)
 npm run typecheck
 npm test               # vitest: watch resolver, broadcaster rules, day math (packages/shared)
 npm run build && WEB_DIST=apps/web/dist npm start   # production: one process serves API + SPA
@@ -52,10 +53,14 @@ apps/web          React 19 + Vite + react-router 7 + TanStack Query + ygg-ui. Th
 - **Box scores:** team totals plus every player's line per game (stored when final, fetched
   live and cached 30 s for a game in progress). No season averages or player pages.
 - **Highlights:** NBA's YouTube uploads matched to games by title (`matchHighlight` in shared:
-  "AWAY at HOME | … | FULL GAME HIGHLIGHTS | Month D, YYYY", plus "EXTENDED:" cuts). The public
-  feed has only the 15 newest uploads, so it is polled every 10 min; with `YOUTUBE_API_KEY` the
-  server also walks the uploads playlist back through the season (every 6 h, cheap on quota).
-  Embedded with youtube-nocookie on the game page.
+  "AWAY at HOME | … | FULL GAME HIGHLIGHTS | Month D, YYYY", "EXTENDED:" cuts, small typos
+  forgiven). Every upload seen is stored in `yt_uploads`, so improving the matcher re-runs
+  locally (`npm run highlights:report`) with no API calls. With `YOUTUBE_API_KEY` the server
+  reads the uploads playlist (1 unit/page): newest page every 10 min, paging on while all new,
+  and a backfill to the oldest unmatched game every 6 h. Without a key, or when quota is paused,
+  it falls back to the public feed (newest 15). `quota.ts` caps use at 2,000 of the 10,000
+  daily units and stops until midnight Pacific on quotaExceeded. Visitors never trigger calls.
+  `npm run highlights` syncs and prints coverage, missing games and unmatched titles.
 - **What is stored:** the current season in `data/ygg-nba.sqlite` (gitignored, rebuildable with
   backfill). A finished game with its box is never rewritten. Standings are snapshotted per day
   (history for free). Finished seasons could later be committed as frozen JSON.
