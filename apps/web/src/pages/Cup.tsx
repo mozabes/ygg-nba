@@ -1,7 +1,6 @@
 import { EmptyState, Grid, Heading, Link, PageHeader, RowList, Section, SimpleTable, Stack, Text } from '@mozabes/ygg-ui';
 import { cupRound, team, type Game } from '@ygg-nba/shared';
-import { GameRow } from '../components/Games';
-import { Logo } from '../components/Logo';
+import { GameRow, Logo } from '@mozabes/ygg-sports/ui';
 import { useCup } from '../lib/api';
 import { usePrefs } from '../lib/prefs';
 
