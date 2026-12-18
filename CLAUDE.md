@@ -3,7 +3,7 @@
 Browse NBA games and answer **"where do I watch ___ tonight?"** Follow teams and they come first;
 set your TV market and services and every game says how you can watch it. Standings, game-by-game
 scores, line scores and team box stats. **Player stats are out of scope.** Public, no accounts:
-preferences live in `localStorage`. Will live at `nba.mikeobrien.io` (port 4001, see
+preferences live in `localStorage`. Will live at `ygg-nba.mikeobrien.io` (port 4001, see
 `ygg-platform/ports.md`); not deployed.
 
 ## Commands
