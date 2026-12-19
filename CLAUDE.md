@@ -68,8 +68,8 @@ First run: `cp .env.example .env`, `npm install`, `npm run backfill -- <season s
   backfill). A finished game with its box is never rewritten. Standings are snapshotted per day
   (history for free). Finished seasons could later be committed as frozen JSON.
 - Prefs (followed teams, market, services, theme) are per browser. No auth, no accounts.
-- **Design rules:** spacing is generous but not airy (sections ~72px apart, rows ~18px padding,
-  table cells ~13px; pages are `Stack gap="4xLarge"`). Doubling it was too much. No headline
+- **Design rules:** spacing is generous but not airy (sections ~48px apart, rows ~18px padding,
+  table cells ~13px; pages are `Stack gap="3xLarge"`). Doubling it was too much. No headline
   is bigger than the page heading. Buttons in a row are separate (a `Stack direction="row"` with a gap), never
   joined or segmented. A first visit with no settings shows every game with its real broadcast
   listings; settings only personalize. Every day also shows the day before and after,

@@ -72,7 +72,7 @@ export function Cup() {
   const games = data?.games ?? [];
   const rows = groupRecords(games);
   return (
-    <Stack gap="4xLarge">
+    <Stack gap="3xLarge">
       <PageHeader
         title="NBA Cup"
         size="5xLarge"
@@ -91,7 +91,7 @@ export function Cup() {
       })}
       {rows.length > 0 && (
         <Section title="Group play" divider="heavy">
-          <Grid minColumnWidth="22rem" gap="4xLarge">
+          <Grid minColumnWidth="22rem" gap="3xLarge">
             <Records conf="East" rows={rows} mine={mine} />
             <Records conf="West" rows={rows} mine={mine} />
           </Grid>
