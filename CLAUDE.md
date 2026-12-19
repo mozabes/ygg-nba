@@ -63,7 +63,7 @@ First run: `cp .env.example .env`, `npm install`, `npm run backfill -- <season s
   "NBA Cup Championship"); stored as `games.note`, read with `cupRound`/`cupLabel` in shared. Cup games
   carry a tag on cards and rows; `/cup` (knockout rounds + group-play records; the notes don't say
   which group, so no group tables) is in the nav from a week before the first Cup game to ten days after the last.
-- **About page** (`/about`) is a scaffold: sections marked `[Draft]` are Mike's to write.
+- **About page** (`/about`): shared copy in ygg-sports; only `about.sources` (in `league.tsx`) is this app's.
 - **What is stored:** the current season in `data/ygg-nba.sqlite` (gitignored, rebuildable with
   backfill). A finished game with its box is never rewritten. Standings are snapshotted per day
   (history for free). Finished seasons could later be committed as frozen JSON.

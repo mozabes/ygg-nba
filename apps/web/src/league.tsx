@@ -87,9 +87,6 @@ export const league: UiLeague<Game, Standing, ServiceId> = {
     note: 'Every round is best of seven. Seeds 7 and 8 are won in the play-in. (H) is the home team in the next game.',
   },
   about: {
-    why: 'The short version: I wanted one place that answers “when is the game, and where can I watch it?”',
-    rant: 'The rant: regional sports networks, League Pass blackouts, national exclusives on ESPN, NBC, Peacock and Prime, team apps, and listings posted the day of the game.',
-    does: 'Follow your teams, say where you live and what you pay for, and every game tells you how you can watch it.',
     sources:
       'Schedules, scores, standings and box scores come from ESPN’s public data; highlights are the NBA’s own videos on YouTube. TV listings are whatever the schedule says, run through hand-written rules about who can see what. Nothing here is official.',
   },
