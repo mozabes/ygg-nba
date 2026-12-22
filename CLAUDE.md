@@ -68,7 +68,7 @@ First run: `cp .env.example .env`, `npm install`, `npm run backfill -- <season s
   backfill). A finished game with its box is never rewritten. Standings are snapshotted per day
   (history for free). Finished seasons could later be committed as frozen JSON.
 - Prefs (followed teams, market, services, theme) are per browser. No auth, no accounts.
-- **Design rules:** spacing is generous but not airy (sections ~48px apart, rows ~18px padding,
+- **Design rules:** spacing is generous but not airy (sections ~48px apart, game cards 20px apart,
   table cells ~13px; pages are `Stack gap="3xLarge"`). Doubling it was too much. No headline
   is bigger than the page heading. Buttons in a row are separate (a `Stack direction="row"` with a gap), never
   joined or segmented. A first visit with no settings shows every game with its real broadcast
@@ -80,10 +80,9 @@ First run: `cp .env.example .env`, `npm install`, `npm run backfill -- <season s
   layout two apps would copy go there, not here; after changing it, typecheck and test all four sports apps.
 - **ygg-ui:** every control, link, heading, text run, table and card is a ygg-ui component
   (`npx --no-install ygg-ui docs <Name>`; `npx --no-install ygg-ui check` must stay clean).
-  The look is the sports section: `styles/theme.css` sets ygg-ui tokens (colours, fonts, square
-  corners, capital headlines, heavy and thin section rules). Layout is ygg-ui (Stack, Grid, Row
-  `detail`, Section `divider="heavy"`, SimpleTable row markers and row links); the shell, masthead, day buttons and shared
-  rules come from ygg-sports (`/ui`); `styles/app.css` holds only basketball-specific bits (none today). When a look
+  Fonts (Barlow Condensed / Barlow / JetBrains Mono), rounded
+  cards, spacing and layout are the NFL's look, shared from ygg-sports (`ui/content.css`); `styles/theme.css`
+  is colours only: near-black and red, dark by default. `styles/app.css` holds only basketball-specific bits (none today). When a look
   is missing, add it to ygg-ui rather than an override here.
 - **Logos:** `apps/web/public/logos/<ABBR>.webp` and `<ABBR>-dark.webp` (192px, from ESPN's logo
   CDN, team trademarks). Use `<Logo abbr size>` (ygg-ui `Image` with `darkSrc`).

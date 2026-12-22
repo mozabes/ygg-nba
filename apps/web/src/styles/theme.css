@@ -1,52 +1,4 @@
-/* ygg-nba's ygg-ui theme: a newspaper sports section. Anton headlines, IBM Plex for body and
-   tabular numbers, square corners, one red. Dark ("night edition") is the default; light is
-   newsprint. This file only overrides --ygg-* tokens (the one-stylesheet theming ygg-ui expects);
-   every colour on the site comes from here. Loaded after @mozabes/ygg-ui/styles. */
-
-:root {
-  /* ygg-ui component tokens: links in the text's colour, red on hover. */
-  --ygg-link-color: currentColor;
-  --ygg-link-hover-color: var(--ygg-text-accent);
-  /* The masthead (Navbar) and the one-line footer. */
-  --ygg-navbar-border: 1px solid var(--ygg-text-strong);
-  --ygg-navbar-link-color: var(--ygg-text-strong);
-  --ygg-navbar-link-hover-color: var(--ygg-text-strong);
-  --ygg-navbar-active-color: var(--ygg-text-accent);
-  --ygg-site-footer-border: 6px solid var(--ygg-text-strong);
-  --ygg-site-footer-padding-block: 20px 0;
-  --ygg-site-footer-fine-color: var(--ygg-text-strong);
-  --ygg-site-footer-fine-size: 13px;
-  --ygg-font-sans: 'IBM Plex Sans', system-ui, sans-serif;
-  --ygg-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --ygg-font-display: 'Anton', 'Impact', sans-serif;
-
-  /* square, printed */
-  --ygg-border-radius-small: 0;
-  --ygg-border-radius-medium: 0;
-  --ygg-border-radius-large: 0;
-  --ygg-input-border-radius-small: 0;
-  --ygg-input-border-radius-medium: 0;
-  --ygg-input-border-radius-large: 0;
-  --ygg-button-border-radius: 0;
-  --ygg-card-border-radius: 0;
-  --ygg-card-shadow: none;
-  --ygg-button-font-weight: var(--ygg-font-weight-semibold);
-  --ygg-container-max: 77.5rem; /* Container size="custom": the paper's column */
-  --ygg-row-padding: 1.125rem 0.75rem; /* game rows: generous, not airy (see CLAUDE.md design rules) */
-
-  /* Headlines in capitals, like a sports page (Anton has one weight). */
-  --ygg-heading-font-weight: 400;
-  --ygg-heading-text-transform: uppercase;
-  --ygg-heading-letter-spacing: 0.01em;
-  /* Heavy rules open a section, thin ones a band inside it. */
-  --ygg-section-divider-heavy: 6px solid var(--ygg-text-strong);
-  --ygg-section-divider: 2px solid var(--ygg-text-strong);
-  --ygg-section-divider-space: 28px;
-  --ygg-section-space: 0; /* pages are Stacks; their gap spaces the sections */
-  --ygg-table-header-text-transform: uppercase;
-  --ygg-table-header-letter-spacing: 0.08em;
-}
-
+/* ygg-nba's colours, as ygg-ui tokens. Fonts, shapes and spacing are ygg-sports' (ui/content.css). */
 
 /* Night edition: the default, also when no theme class is set. */
 :root,
@@ -59,10 +11,10 @@
   --ygg-text-faint: #8c8a86;
   --ygg-text-accent: #ff5a4a;
   --ygg-surface-base-color: #0f0f0e;
-  --ygg-surface-raised-color: #1a1a19;
-  --ygg-surface-raised-color-hover: #242422;
-  --ygg-surface-border-soft-color: #262624;
-  --ygg-panel-background-color: #0f0f0e;
+  --ygg-surface-raised-color: #242422;
+  --ygg-surface-raised-color-hover: #2e2e2b;
+  --ygg-surface-border-soft-color: #2a2a28;
+  --ygg-panel-background-color: #191918;
   --ygg-panel-border-color: #3a3a37;
   --ygg-card-border-color: #3a3a37;
   --ygg-input-border-color: #3a3a37;
@@ -88,16 +40,16 @@
 /* Newsprint: chosen, or the device prefers light while the theme is "auto". */
 :root.ygg-theme-light {
   color-scheme: light;
-  --ygg-body-background-color: #ffffff;
+  --ygg-body-background-color: #f4f3f1;
   --ygg-body-color: #111111;
   --ygg-text-strong: #111111;
   --ygg-text-muted: #555555;
   --ygg-text-faint: #6a6a6a;
   --ygg-text-accent: #c41e16;
-  --ygg-surface-base-color: #ffffff;
-  --ygg-surface-raised-color: #f6f6f6;
-  --ygg-surface-raised-color-hover: #ececec;
-  --ygg-surface-border-soft-color: #e2e2e2;
+  --ygg-surface-base-color: #f4f3f1;
+  --ygg-surface-raised-color: #eae9e6;
+  --ygg-surface-raised-color-hover: #dfdeda;
+  --ygg-surface-border-soft-color: #e4e3e0;
   --ygg-panel-background-color: #ffffff;
   --ygg-panel-border-color: #c9c9c9;
   --ygg-card-border-color: #c9c9c9;
@@ -122,16 +74,16 @@
 @media (prefers-color-scheme: light) {
   :root:where(:not([class*='ygg-theme-'])) {
     color-scheme: light;
-    --ygg-body-background-color: #ffffff;
+    --ygg-body-background-color: #f4f3f1;
     --ygg-body-color: #111111;
     --ygg-text-strong: #111111;
     --ygg-text-muted: #555555;
     --ygg-text-faint: #6a6a6a;
     --ygg-text-accent: #c41e16;
-    --ygg-surface-base-color: #ffffff;
-    --ygg-surface-raised-color: #f6f6f6;
-    --ygg-surface-raised-color-hover: #ececec;
-    --ygg-surface-border-soft-color: #e2e2e2;
+    --ygg-surface-base-color: #f4f3f1;
+    --ygg-surface-raised-color: #eae9e6;
+    --ygg-surface-raised-color-hover: #dfdeda;
+    --ygg-surface-border-soft-color: #e4e3e0;
     --ygg-panel-background-color: #ffffff;
     --ygg-panel-border-color: #c9c9c9;
     --ygg-card-border-color: #c9c9c9;

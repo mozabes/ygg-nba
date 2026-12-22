@@ -1,6 +1,6 @@
-import { EmptyState, Grid, Heading, Link, PageHeader, RowList, Section, SimpleTable, Stack, Text } from '@mozabes/ygg-ui';
+import { Card, EmptyState, Grid, Link, PageHeader, Section, SimpleTable, Stack, Text } from '@mozabes/ygg-ui';
 import { cupRound, team, type Game } from '@ygg-nba/shared';
-import { GameRow, Logo } from '@mozabes/ygg-sports/ui';
+import { GameGrid, Logo } from '@mozabes/ygg-sports/ui';
 import { useCup } from '../lib/api';
 import { usePrefs } from '../lib/prefs';
 
@@ -33,8 +33,7 @@ function groupRecords(games: Game[]): CupRecord[] {
 function Records({ conf, rows, mine }: { conf: 'East' | 'West'; rows: CupRecord[]; mine: string[] }) {
   const list = rows.filter((r) => team(r.team)?.conf === conf);
   return (
-    <Stack as="section" aria-label={`${conf} group play`} gap="small">
-      <Heading level={3} size="xLarge" tone="muted">{conf}</Heading>
+    <Card header={conf} className="standings-card">
       <SimpleTable bordered={false} header="rule" verticalAlign="middle" mono>
         <thead>
           <tr>
@@ -62,7 +61,7 @@ function Records({ conf, rows, mine }: { conf: 'East' | 'West'; rows: CupRecord[
           ))}
         </tbody>
       </SimpleTable>
-    </Stack>
+    </Card>
   );
 }
 
@@ -75,8 +74,8 @@ export function Cup() {
     <Stack gap="3xLarge">
       <PageHeader
         title="NBA Cup"
-        size="5xLarge"
-        subtitle={<Text as="span" tone="muted">The in-season tournament: group play in November, then a knockout to the final in December.</Text>}
+        size="4xLarge"
+        subtitle="The in-season tournament: group play in November, then a knockout to the final in December."
       />
       {isPending && <Text tone="muted">Loading…</Text>}
       {!isPending && games.length === 0 && <EmptyState title="No Cup games this season yet" />}
@@ -84,14 +83,14 @@ export function Cup() {
         const list = games.filter((g) => (cupRound(g) ?? '').toLowerCase() === round.toLowerCase());
         if (list.length === 0) return null;
         return (
-          <Section key={round} title={round === 'Championship' ? 'Final' : round} divider="heavy">
-            <RowList>{list.map((g) => <GameRow key={g.id} game={g} />)}</RowList>
+          <Section key={round} title={round === 'Championship' ? 'Final' : round}>
+            <GameGrid games={list} />
           </Section>
         );
       })}
       {rows.length > 0 && (
-        <Section title="Group play" divider="heavy">
-          <Grid minColumnWidth="22rem" gap="3xLarge">
+        <Section title="Group play">
+          <Grid minColumnWidth="22rem" gap="large">
             <Records conf="East" rows={rows} mine={mine} />
             <Records conf="West" rows={rows} mine={mine} />
           </Grid>
