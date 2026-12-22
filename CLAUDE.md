@@ -80,7 +80,7 @@ First run: `cp .env.example .env`, `npm install`, `npm run backfill -- <season s
   layout two apps would copy go there, not here; after changing it, typecheck and test all four sports apps.
 - **ygg-ui:** every control, link, heading, text run, table and card is a ygg-ui component
   (`npx --no-install ygg-ui docs <Name>`; `npx --no-install ygg-ui check` must stay clean).
-  The sports section: Anton headlines, IBM Plex, square corners, a heavy ink rule over every card. The card
+  The sports section: Anton headlines, IBM Plex, square corners, thin rules (no thick rule on cards: tried, disliked). The card
   layout is shared from ygg-sports (`ui/content.css`); `styles/theme.css` holds this league's fonts, corners, rules and colours: near-black and red, dark by default. `styles/app.css` holds only basketball-specific bits (none today). When a look
   is missing, add it to ygg-ui rather than an override here.
 - **Logos:** `apps/web/public/logos/<ABBR>.webp` and `<ABBR>-dark.webp` (192px, from ESPN's logo
