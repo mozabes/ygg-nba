@@ -1,4 +1,27 @@
-/* ygg-nba's colours, as ygg-ui tokens. Fonts, shapes and spacing are ygg-sports' (ui/content.css). */
+/* ygg-nba's look, as ygg-ui tokens. The sports section: Anton headlines, IBM Plex, square corners, a heavy ink rule over every card.
+   The layout is ygg-sports' (ui/content.css). */
+
+:root {
+  --ygg-font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --ygg-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --ygg-font-display: 'Anton', 'Impact', sans-serif;
+  --ygg-heading-font-weight: 400;
+  --ygg-heading-letter-spacing: 0.01em;
+
+  --ygg-border-radius-small: 0;
+  --ygg-border-radius-medium: 0;
+  --ygg-border-radius-large: 0;
+  --ygg-border-radius-pill: 0;
+  --ygg-input-border-radius-small: 0;
+  --ygg-input-border-radius-medium: 0;
+  --ygg-input-border-radius-large: 0;
+  --ygg-button-border-radius: 0;
+  --ygg-card-border-radius: 0;
+
+  --ys-card-top: 3px solid var(--ygg-text-strong);
+  --ygg-navbar-border: 2px solid var(--ygg-text-strong);
+  --ygg-site-footer-border: 6px solid var(--ygg-text-strong);
+}
 
 /* Night edition: the default, also when no theme class is set. */
 :root,
