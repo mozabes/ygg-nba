@@ -1,3 +1,14 @@
 /* ygg-nba's own bits. Colours, type and rules are tokens in theme.css; the shared layout and
    content rules come from @mozabes/ygg-sports/ui (layout.css, content.css). Only rules for this
    sport go here. */
+
+/* Standings sit straight on the page, no card. */
+.standings-card {
+  --ygg-table-sticky-background: var(--ygg-body-background-color);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.standings-card > [data-slot='card-body'] { padding-top: 0; }
+.standings-card :is(td, th):first-child { padding-left: 0.5rem; }
+.standings-card :is(td, th):last-child { padding-right: 0.5rem; }
